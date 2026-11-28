@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/lib/data/projects";
 import { games } from "@/lib/data/games";
+import { samsungRoutines } from "@/lib/data/samsung-routines";
 import { getAllVideos, videoSlug } from "@/lib/data/youtube";
 import { allPosts } from "@/lib/blog";
 
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl + "/projects", changeFrequency: "weekly", priority: 0.9 },
     { url: siteUrl + "/games", changeFrequency: "weekly", priority: 0.9 },
     { url: siteUrl + "/videos", changeFrequency: "daily", priority: 0.9 },
+    { url: siteUrl + "/samsung-routines", changeFrequency: "weekly", priority: 0.9 },
     { url: siteUrl + "/open-source", changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl + "/blog", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/terms", changeFrequency: "yearly", priority: 0.3 },
@@ -31,6 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...games.map((game) => ({
       url: siteUrl + "/games/" + game.id,
+      changeFrequency: "monthly" as const,
+      priority: 0.75,
+    })),
+    ...samsungRoutines.map((routine) => ({
+      url: siteUrl + "/samsung-routines/" + routine.id,
       changeFrequency: "monthly" as const,
       priority: 0.75,
     })),
