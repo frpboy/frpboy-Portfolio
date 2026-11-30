@@ -8,7 +8,7 @@ export default function VideosLoading() {
       </p>
       <div className="mt-7 max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-system-green">Watch // FRPBOY on YouTube</p>
-        <h1 className="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">Videos</h1>
+        <p className="mt-4 text-4xl font-black tracking-tight text-white sm:text-6xl">Videos</p>
         <p className="mt-6 font-mono text-[10px] uppercase tracking-wider text-white/40">Loading the latest from YouTube...</p>
       </div>
       <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

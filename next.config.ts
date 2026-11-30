@@ -10,6 +10,9 @@ const securityHeaders = [
   // until every hostname on the parent domain has been audited for HTTPS.
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  // Conservative CSP: no script-src/style-src so nothing existing breaks;
+  // it blocks plugins, base-tag injection, cross-site form posts and framing.
+  { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
 ];
 
 const nextConfig: NextConfig = {
@@ -53,7 +56,7 @@ const nextConfig: NextConfig = {
         source: "/games-play/:path*",
         headers: [
           ...securityHeaders.filter(
-            (header) => header.key !== "X-Frame-Options"
+            (header) => header.key !== "X-Frame-Options" && header.key !== "Content-Security-Policy"
           ),
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },

@@ -163,7 +163,6 @@ assert.equal(liveLinks.length, approvedLiveDestinations.size, "Every approved li
 const approvedPullRequests = new Set([
   "https://github.com/neatbrowser/neat/pull/10",
   "https://github.com/react/react/pull/37974",
-  "https://github.com/commonslens/commonslens.github.io/pull/1",
   "https://github.com/FedericoTartarini/fly-log/pull/88",
 ]);
 const pullRequests = linkObjects.flatMap((links) =>
