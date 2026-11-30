@@ -1,0 +1,47 @@
+export const meta = {
+  title: "Flutter 3.38: the 16KB page size deadline, Impeller on Android, and Dart dot shorthands",
+  excerpt: "Flutter 3.38 shipped on 12 November 2025 with Dart 3.10. The headline is not a widget. It is a Play Store deadline: apps targeting Android 15 must support 16KB memory pages, and this release is how Flutter meets it.",
+  publishedAt: "2026-11-30",
+  updatedAt: "2026-11-30",
+  dateLabel: "30 November 2026",
+  readingMinutes: 6,
+  tags: ["Flutter", "Android", "Dart"],
+};
+
+Flutter 3.38 shipped on 12 November 2025, alongside Dart 3.10. It is not a release full of new widgets. It is a release about keeping your app shippable: a Play Store deadline, a rendering engine change on Android, and a few language improvements that make daily Dart code shorter. If you maintain a Flutter app on Android, this is the upgrade that matters most this year, and the deadline already passed.
+
+## The deadline: 16KB page sizes on Android
+
+From 1 November 2025, Google Play requires apps targeting Android 15 to support 16KB memory pages. Devices with more RAM use larger page sizes, and native libraries compiled with the old 4KB alignment do not load on them. An app that ignores this does not get a warning. It gets rejected from the store.
+
+Flutter 3.38 handles the requirement by updating the default NDK for new projects to NDK r28, which compiles shared libraries with 16KB alignment by default. If your project is older, upgrading Flutter alone is not enough: check that your Android build actually uses NDK r28 or later, and rebuild and test on a 16KB device or emulator image before you ship. The release notes on docs.flutter.dev list the 3.38 changes, and Google's Android documentation covers the 16KB requirement itself. This is the one item in the release with a hard date attached, so it goes first in any upgrade plan.
+
+## Impeller is now the default renderer on Android
+
+Impeller has been the default rendering engine on iOS since Flutter 3.29. With 3.38 it becomes the default on Android too, for devices running API 29 and later with Vulkan support. Impeller pre-compiles a smaller set of shaders at build time instead of compiling them while the app runs, so the first frames of an animation render as smoothly as the later ones. The shader compilation jank that Skia users learned to live with is the problem Impeller exists to remove.
+
+The same release also fixes a memory leak affecting Android Activity destruction that had been present since 3.29. If you watched your app's memory climb across activity recreations and blamed your own code, this fix is worth the upgrade on its own. Test it the boring way: run the upgraded build, rotate the device, navigate back and forth, and watch the memory graph in DevTools instead of trusting the changelog.
+
+## Dart 3.10: dot shorthands and stable build hooks
+
+Dart 3.10 enables dot shorthands by default. Where the type is already known from context, you can write `.center` instead of `CrossAxisAlignment.center`. It is a small change that compounds across a UI codebase, and it is the kind of feature that is easy to adopt gradually: new code uses the short form, old code keeps working.
+
+Build hooks, previously called native assets, are now stable. A `hook/build.dart` file in your package describes how native code gets compiled, and the toolchain invokes the right compiler for each platform. If you ship a package that wraps C, C++ or Rust code, build hooks replace the hand-maintained Gradle, Xcode and CMake glue that used to be the price of admission. The Dart team also cancelled macros earlier in 2025, after deciding the performance cost during hot reload was not acceptable, and is shipping augmentations instead: the ability to split a class definition across files with the `augment` keyword.
+
+## The rest of the release, briefly
+
+Flutter 3.38 fully supports iOS 26, Xcode 26 and macOS 26, including the Apple-mandated UIScene lifecycle migration, with migration tooling for existing apps. Predictive back gestures are now enabled by default on Android. Java 17 is now required for Android development, with Gradle 8.14 as the minimum. On the web, stateful hot reload is stable and enabled by default, and a new `webdev_config.yaml` file lets you configure host, port, certificates, headers and proxy rules instead of passing long command-line flags. The Widget Previewer, still experimental, now integrates better with VS Code, IntelliJ and Android Studio. The accessibility documentation was also completely reworked in this release.
+
+## An upgrade checklist
+
+If you are upgrading an existing app, work in this order:
+
+1. Update Flutter to 3.38 and Dart to 3.10, then run `flutter doctor` and fix what it reports, especially the Java 17 requirement.
+2. Confirm the Android NDK is r28 or later and that the app builds and runs on a 16KB page size device or emulator.
+3. Test on a real Android device running API 29 or later and watch for rendering differences now that Impeller is the default. If a specific screen regresses, you can opt out per build while you investigate, but treat that as a temporary measure, not a plan.
+4. Run the UIScene migration if you target iOS 26.
+5. Adopt dot shorthands in new code only. A mass reformat of every enum reference in the codebase is churn with no user benefit.
+
+Flutter 3.38 is a governance release: compliance deadlines, a renderer swap, and tooling that makes native code less painful. None of it is glamorous. All of it decides whether your next release reaches users at all.
+
+Sources: [Flutter 3.38 release archive on docs.flutter.dev](https://docs.flutter.dev/release/archive-whats-new); [Flutter 3.38 and Dart 3.10 announcement, via daily.dev](https://daily.dev/posts/announcing-flutter-3-38-dart-3-10-building-the-future-of-apps-wxdyv3c4x); [Flutter 3.38 and Dart 3.10 overview](https://foresightmobile.com/blog/flutter-3-38-dart-3-10-november-2025-update).
