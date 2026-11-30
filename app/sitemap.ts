@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl + "/games", changeFrequency: "weekly", priority: 0.9 },
     { url: siteUrl + "/videos", changeFrequency: "daily", priority: 0.9 },
     { url: siteUrl + "/samsung-routines", changeFrequency: "weekly", priority: 0.9 },
+    { url: siteUrl + "/samsung-routines/routines-plus", changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl + "/open-source", changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl + "/blog", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/terms", changeFrequency: "yearly", priority: 0.3 },

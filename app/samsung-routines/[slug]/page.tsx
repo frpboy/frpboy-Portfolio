@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { samsungRoutines } from "@/lib/data/samsung-routines";
+import RoutineShare from "@/components/RoutineShare";
 
 const siteUrl = "https://frpboy.in";
 type PageProps = { params: Promise<{ slug: string }> };
@@ -93,6 +94,8 @@ export default async function SamsungRoutineDetailPage({ params }: PageProps) {
           </ul>
         </div>
       </section>
+
+      <RoutineShare id={routine.id} />
 
       <div className="mt-10 space-y-10">
         <section>

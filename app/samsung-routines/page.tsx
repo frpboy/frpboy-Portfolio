@@ -103,6 +103,17 @@ export default function SamsungRoutinesPage() {
           ))}
         </ol>
       </section>
+      <section aria-label="Download routines with Routines+" className="mt-12 border border-system-green/30 bg-white/[0.02] p-6">
+        <h2 className="text-2xl font-bold text-white">Download a routine with Routines+</h2>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/60">
+          Routine pages with a download offer a routine file and a QR code. To open them you need Samsung&apos;s free
+          Routines+ module from the Galaxy Store. Stock Modes and Routines cannot import files.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-4 font-mono text-[11px] uppercase tracking-wider">
+          <a href="https://galaxystore.samsung.com/detail/com.samsung.android.app.routineplus" className="border border-system-green/50 px-4 py-2 text-system-green transition-colors hover:bg-system-green/10">Get Routines+ on the Galaxy Store</a>
+          <Link href="/samsung-routines/routines-plus" className="border border-white/15 px-4 py-2 text-white/65 transition-colors hover:text-system-green">Routines+ help: step by step</Link>
+        </div>
+      </section>
       <p className="mt-12 border-t border-white/10 pt-6 text-xs leading-6 text-white/40">
         Exact trigger and action names vary by Galaxy model and One UI version, and a few actions, like Keep phone
         unlocked, need a recent One UI version. If a name on your phone looks slightly different, it is the same
