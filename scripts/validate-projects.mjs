@@ -239,6 +239,23 @@ assert.ok(writingDetail.includes("generateStaticParams") && writingDetail.includ
 assert.ok(articles.includes("scrobblix-unknown-submissions"), "The writing registry must include the source-backed Scrobblix queue article.");
 assert.ok(sitemap.includes("posts.map") && sitemap.includes("/blog"), "The sitemap must include the writing index and article routes.");
 
+// Samsung routines: no duplicate ids, titles or export contents.
+{
+  const routinesSource = await readFile(new URL("lib/data/samsung-routines.ts", root), "utf8");
+  const ids = [...routinesSource.matchAll(/^\s{4}id: "([^"]+)"/gm)].map((m) => m[1]);
+  const titles = [...routinesSource.matchAll(/^\s{4}title: "([^"]+)"/gm)].map((m) => m[1].toLowerCase());
+  assert.equal(new Set(ids).size, ids.length, "Duplicate Samsung routine id.");
+  assert.equal(new Set(titles).size, titles.length, "Duplicate Samsung routine title.");
+  const exportsSource = await readFile(new URL("lib/data/samsung-routine-exports.ts", root), "utf8");
+  const exportIds = [...exportsSource.matchAll(/^\s{2}"([a-z0-9-]+)":/gm)].map((m) => m[1]);
+  for (const id of exportIds) assert.ok(ids.includes(id), "Export without a routine page: " + id);
+  const bodies = [...exportsSource.matchAll(/"conditions":(\[.*?\]),"actions":(\[.*?\])\}/g)].map((m) => m[1] + m[2]);
+  const documentCount = (exportsSource.match(/"document_id"/g) ?? []).length;
+  assert.equal(documentCount, exportIds.length, "Each Samsung export must have exactly one id key and one document_id.");
+  assert.equal(bodies.length, exportIds.length, "Could not read the conditions and actions of every Samsung export.");
+  assert.equal(new Set(bodies).size, bodies.length, "Two Samsung routines share the same conditions and actions.");
+}
+
 console.log(
   "Project registry checks passed: " +
     ids.length +
