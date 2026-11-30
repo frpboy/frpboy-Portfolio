@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const install = [
-  "Open the Galaxy Store on your Samsung phone and search for Routines+ (the developer is Good Lock Labs), or tap the Get Routines+ button on this page from your phone.",
+  "Open the Galaxy Store on your Samsung phone and search for Routines+ or tap the Get Routines+ button on this page from your phone.",
   "Tap Install. Routines+ is a Good Lock module. If the Galaxy Store asks you to install Good Lock first, do that, then install Routines+.",
   "Open Settings, then Modes and Routines, and confirm the app opens. Routines+ adds extra options inside Modes and Routines and can import and export routines.",
 ];
@@ -31,8 +31,8 @@ const fromFile = [
 ];
 const fromQr = [
   "Open the routine page on a computer or another screen so the QR code is visible.",
-  "On your Galaxy phone, open Routines+ and choose the option to import or scan a routine QR code. You can also use Samsung's own share by QR flow: the QR on the page uses the same format.",
-  "Point the camera at the QR code. Routines+ reads the routine and shows it.",
+  "On your Galaxy phone, scan the QR code with the Camera app or a QR scanner and open the routineplus link with Routines+. This is the same format Samsung's own Share via QR code screen uses. If your phone does not offer Routines+, use the file download instead.",
+  "Routines+ reads the routine and shows it. If nothing opens, use the file download instead.",
   "Confirm to add it, then switch it on in Modes and Routines.",
 ];
 const trouble = [
@@ -84,7 +84,7 @@ export default function RoutinesPlusHelpPage() {
         </ul>
       </section>
       <p className="mt-10 border-t border-white/10 pt-6 text-xs leading-6 text-white/40">
-        Routines+ is made by Samsung (Good Lock Labs). This site is not affiliated with Samsung. Menu names can differ slightly between phones.
+        Routines+ is a Samsung Good Lock module. This site is not affiliated with Samsung. Menu names can differ slightly between phones.
       </p>
     </article>
   );

@@ -250,6 +250,9 @@ assert.ok(sitemap.includes("posts.map") && sitemap.includes("/blog"), "The sitem
   const exportIds = [...exportsSource.matchAll(/^\s{2}"([a-z0-9-]+)":/gm)].map((m) => m[1]);
   for (const id of exportIds) assert.ok(ids.includes(id), "Export without a routine page: " + id);
   const bodies = [...exportsSource.matchAll(/"conditions":(\[.*?\]),"actions":(\[.*?\])\}/g)].map((m) => m[1] + m[2]);
+  const documentCount = (exportsSource.match(/"document_id"/g) ?? []).length;
+  assert.equal(documentCount, exportIds.length, "Each Samsung export must have exactly one id key and one document_id.");
+  assert.equal(bodies.length, exportIds.length, "Could not read the conditions and actions of every Samsung export.");
   assert.equal(new Set(bodies).size, bodies.length, "Two Samsung routines share the same conditions and actions.");
 }
 
