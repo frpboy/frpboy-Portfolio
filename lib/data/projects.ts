@@ -393,7 +393,7 @@ export const projects: Project[] = [
     impact: "The portfolio describes the project's documented purpose and one merged upstream fix; no performance or adoption metric is claimed.",
     architecture: "A Flutter web application that uses Wikimedia Commons data and presents media discovery and metadata workflows.",
     highlight: "An accepted upstream fix alongside a media-research application fork.",
-    links: { github: "https://github.com/frpboy/commonslens.github.io", pullRequest: "https://github.com/commonslens/commonslens.github.io/pull/1" }
+    links: { github: "https://github.com/frpboy/commonslens.github.io" }
   },
   {
     id: "fly-log",
