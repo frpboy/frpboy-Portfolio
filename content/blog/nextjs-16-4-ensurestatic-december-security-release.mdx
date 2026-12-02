@@ -1,0 +1,72 @@
+export const meta = {
+  title: "Next.js 16.4, ensureStatic, and the 15 December security deadline",
+  excerpt: "Next.js 16.4 makes Cache Components the recommended model and adds ensureStatic, a build-time lock that keeps static pages static. It also sets up the next deadline: a scheduled security release on 15 December 2026 that will patch the 16.5 line only.",
+  publishedAt: "2026-12-02",
+  updatedAt: "2026-12-02",
+  dateLabel: "2 December 2026",
+  readingMinutes: 6,
+  tags: ["Next.js", "React", "TypeScript"],
+};
+
+Next.js 16.4 shipped on 6 October 2026. It is not a release full of new components. It is the release where the Next.js team stops hedging about caching: Cache Components are now the recommended model for every Next.js app, new projects from create-next-app get them turned on by default, and they will become the framework default in Next.js 17. The release also adds the tooling that makes the new model safe to adopt, and it sets up a deadline that matters more than any feature in it. On 1 December the team announced a scheduled security release for Tuesday 15 December 2026, and the patches will ship on the 16.5 line only. If you run Next.js in production, the next two weeks are the upgrade window.
+
+## Cache Components, in one paragraph
+
+Since the App Router landed, caching in Next.js has been the part developers argued about most, because so much of it happened implicitly. Cache Components replace that with something explicit. You mark a component or a function with the `'use cache'` directive and choose how long it lives with `cacheLife()`. Everything else renders at request time by default. One page can mix a statically prerendered part, a cached part and a request-time part in the same response, and you can see in the code which part is which.
+
+In an existing app you turn the model on with two flags in `next.config.ts`:
+
+```ts
+const nextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+};
+```
+
+New projects scaffolded with create-next-app already include both. Existing apps keep the old behaviour until you opt in, which is the right call: this is a migration you do on a branch, one route at a time, not a flag you flip on a Friday.
+
+## ensureStatic: a build-time lock on static routes
+
+The flexibility of Cache Components has one risk, and it is the reason this release is worth writing about. A single dynamic component can quietly turn a fully static page into one that renders on every request. Put a user avatar that reads cookies into a blog layout, and every page under it starts rendering per request. Nothing fails. The pages get slower, the server bill goes up, and you find out later, if you find out at all.
+
+`ensureStatic` is the lock against that. Export it from a page or a layout and the build fails if anything dynamic sneaks into the output it covers:
+
+```tsx
+// app/blog/[slug]/page.tsx
+export const ensureStatic = 'navigation';
+
+export default function Page() {
+  return <article>{/* static content only */}</article>;
+}
+```
+
+There are three strictness levels, each including the ones before it. `'shell'` requires the App Shell a default link loads to stay static. `'prefetch'` adds the per-link prefetches. `'navigation'` is the strictest: the complete server-rendered route must be static, and the build rejects uncached fetch or database calls, `cookies()`, `headers()`, server-side `searchParams`, and any `'use cache'` scope whose lifetime is under five minutes. The default is `'auto'`, which imposes no extra requirement, and `false` opts a route out.
+
+Two things worth knowing. It only works with `cacheComponents: true`, and the build fails if you export it without the flag. And it is a separate concept from instant navigation: instant asks whether the UI can update immediately, while `ensureStatic` asks whether there is any request-time work at all. For a blog, a docs site or a product catalogue, `'navigation'` on the root layout, relaxed on nested layouts only where a section genuinely needs request-time content, is the sensible setup.
+
+## navigation() and prefetch(): control what loads early
+
+16.4 also stabilises two functions from `next/cache` that refine Partial Prefetching, which shipped in 16.3. `await navigation()` keeps the work below the call out of the App Shell and out of per-link prefetches until a real navigation happens. `await prefetch()` keeps it out of the route shell until an explicit prefetch. The use case is the inbox-style page: a list whose shell and links should load instantly, while the expensive detail work waits until the user actually goes there. Both had their `unstable_` prefix removed in this release.
+
+The rest of the release, briefly: Next.js 16.4 ships with React 19.3, Turbopack's disk cache uses Zstandard compression and takes 20 to 25 percent less space according to the release coverage, and lazy server HMR recompiles only the visible route in development. The `next dev` and `next build` commands also warn when your installed version is affected by a known vulnerability and offer the upgrade, which brings us to the deadline.
+
+## The November patch, and the December deadline
+
+On 3 November 2026, Next.js shipped a security release in versions 16.4.5 and 15.5.29, fixing seven advisories: one High and six Medium, according to the official November security release post. Four of the seven concern caching with Cache Components or `use cache`. The highest severity item is a cross-tenant cache disclosure: with Cache Components on, when the same public `use cache` function is called both directly and through `unstable_cache` and reads a root parameter such as a tenant ID, one tenant can be served another tenant's cached data. A follow-up, 16.4.6, landed on 9 November as a bug-fix release on the same line and is the current npm `latest`.
+
+Then, on 1 December, the team announced the next one: a scheduled security release on Tuesday 15 December 2026 that will fix eight high, one medium and one low severity vulnerability in Next.js, plus one medium severity issue in Vercel's Next.js integration. The patches will ship on the 16.5.x line only, and Next.js 16.5.0 was due out on 2 December. No CVE IDs, affected ranges or details are public yet; the full advisories come with the release.
+
+That is why the notice matters. Next.js normally gives about a week's notice before a security release. This time it gave two, and the reason is the minor version: anyone on 16.4 or earlier has to take a minor upgrade to get the December fixes. A minor upgrade is not a lockfile bump. It can change caching defaults, middleware behaviour and build output, and you want to discover that on a quiet week, not on the afternoon eight high severity advisories go public.
+
+## An upgrade plan for the next two weeks
+
+1. Check what you run. `npx next --version` in the project folder, or look for `"next"` in `package.json`. If it is not there, this release does not reach you.
+2. If you are on 16.4 or lower, upgrade to 16.5 on a branch now: `npm install next@16.5.0`, keeping `react` and `react-dom` at the versions the 16.5 release notes ask for. Read those notes before letting an agent loose on the change.
+3. Build and run it the way production does: `npm run build && npm start`, not just `next dev`. Many problems that only appear in a production build stay invisible in development.
+4. Deploy to a preview environment and click through sign-in, API routes, middleware redirects and any page that reads cookies or headers.
+5. Merge before the 15th. Then the security fix is a small patch bump, a rebuild and a deploy.
+6. Put 15 December in the calendar. Read the advisories when they land, check which of them apply to the features you use, and patch the same day.
+
+If your app is on 16.5 by then, release day takes ten minutes. If it is not, you will be doing a minor upgrade and a security patch at once, with the details public and nobody sure which change broke what. Two weeks is enough time to avoid that, if you start this week. And while you are in the upgrade, turn on Cache Components on a branch and add `ensureStatic = 'navigation'` to your blog or docs layout. The build will tell you, for free, whether your static pages are actually static.
+
+Sources: [Next.js 16.4 announcement on the Next.js blog](https://nextjs.org/blog/next-16-4); [Next.js November 2026 Security Release](https://nextjs.org/blog/november-2026-security-release); [Upcoming Next.js December Security Release, announced 1 December 2026](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026); [Migrating to Cache Components, Next.js docs](https://nextjs.org/docs/app/guides/migrating-to-cache-components); [Next.js 16.4: Cache Components and ensureStatic](https://www.webitsolutions.net/blog/nextjs-16-4).
