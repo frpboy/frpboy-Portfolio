@@ -1,0 +1,55 @@
+export const meta = {
+  title: "Forking Seal into Seali: what it takes to keep an Android downloader alive",
+  excerpt: "Seali is my independently maintained fork of Seal, the open source Android video and audio downloader. This is what forking actually involved: a new identity, a verified yt-dlp runtime, Android 16 readiness, and the long road to a Play Store closed test.",
+  publishedAt: "2026-12-05",
+  updatedAt: "2026-12-05",
+  dateLabel: "5 December 2026",
+  readingMinutes: 6,
+  tags: ["Android", "Kotlin", "Open Source", "Seali"],
+};
+
+Seal is a good app with a problem every open source Android project eventually faces: it needs a maintainer who is still there. Seali is my answer to that, an independently maintained fork of Seal by JunkFood02 that I started on 4 November 2026. It is not a rebrand. A rebrand changes a logo. A fork takes responsibility for the build, the runtime, the platform deadlines and the users, and this post is the honest account of what that has meant so far.
+
+## A fork needs its own identity first
+
+The first decision was the least glamorous and the most important. Seali ships as `com.frpboy.seali`, with its own branding, so it installs alongside upstream Seal instead of replacing it. That matters for two reasons. Users can try Seali without losing the app they already trust, and every bug report lands in the right place. Seali-specific issues go to my repository, not upstream, because the original authors should not have to triage problems in code they did not ship.
+
+The license and the history travel with the fork. Seali is distributed under GPL-3.0, the same license as Seal, with upstream authorship, credits and required notices preserved in CREDITS.md. Forking is not a way to erase where code came from. It is a way to keep it alive while saying clearly who wrote what.
+
+## The engine is the part you cannot inherit blindly
+
+Seal is a Kotlin and Jetpack Compose interface around yt-dlp. The interface is the visible part. The engine is the part that decides whether a download works, and it is the part I refused to inherit as an opaque binary.
+
+Seali builds its yt-dlp Android runtime from my own fork, frpboy/youtubedl-android, and consumes it as pinned, hash-locked Maven Central artifacts. Pinning matters because a downloader that silently changes its engine is a downloader you cannot debug. When a format breaks or a site changes its behaviour, I can point at an exact engine version and reproduce the failure, instead of guessing which binary was in the build.
+
+The inherited feature set stays intact: video and audio downloads from sites yt-dlp supports, audio extraction with metadata and thumbnails, playlists, the bundled aria2c downloader, subtitle embedding, custom yt-dlp command templates, and a Material Design 3 interface with dynamic colour. None of that is new work. The new work is making sure all of it still holds together under a different maintainer, on current Android, with a build I can reproduce.
+
+## Android 16 is a deadline, not a feature
+
+Seali targets API 36, Android 16, with a minimum of Android 8.0 (API 26). The native libraries are built with 16KB page-size alignment, which is the change Google has been pushing toward for current devices. I wrote about the 16KB deadline earlier this week in the Flutter 3.38 post, and the same logic applies here: platform requirements do not wait for a maintainer to feel ready.
+
+I will be honest about the limit, because the repository is honest about it too. On-device runtime qualification of the 16KB support is still pending. The build configuration says the right things. A phone has not yet confirmed them. That is the difference between a claim and a verified fact, and Seali's README draws that line in the open instead of hiding it.
+
+The same honesty applies to releases. The latest published prerelease is 2.0.0-alpha.5. The current source version is 2.0.0, a stable release in preparation, not yet published. A UI-only preview with sample data went out on 10 November 2026 as a separate package, `com.frpboy.seali.uipreview`, so anyone can look at the Classic and v2 interfaces without installing a downloader at all. It requests no internet permission and performs no downloads. That separation is deliberate: a preview should never pretend to be the app.
+
+## The Play Store part is the slow part
+
+The code is the fast half of shipping an Android app. The Play Store is the slow half. Seali 2.0.1 was approved and published on 29 November 2026 on the closed Alpha track in India only. Closed testing needs 12 testers who opt in and stay opted in for 14 days before a production release is possible, and as of today the count is still zero of 12. The Google Group attached to the track, FRPBOY PROJECTS, has 19 members, but membership is not the same as opting in, and the 14-day clock has not started.
+
+That is the unglamorous truth of independent Android distribution in 2026. You can do the namespace migration, verify zero references to the old package remain, publish a privacy policy at seali.frpboy.in, drop the battery-exemption request so the app plays by Play policy, and still wait on twelve people tapping a link. There is also a second deadline in the background: the Play location declaration, due 27 January 2027, which affects Seali and my other apps too.
+
+None of this is a complaint. It is the work. A fork that only changes code and never reaches users is a private exercise.
+
+## What forking taught me
+
+Three lessons, all of them portable to any fork.
+
+First, identity before features. Package name, branding, issue routing and license notices come before any new capability, because they decide who is responsible when something breaks.
+
+Second, verify the runtime, not just the UI. A download app lives or dies by its engine packaging. Pinned, hash-locked artifacts and a build you can reproduce beat a newer binary you cannot explain.
+
+Third, say what is not verified yet. "On-device qualification pending" is not a weakness in a README. It is the reason a user can trust the claims that are verified. The moment a fork starts presenting build configuration as tested fact, it has lost the one advantage a small maintainer has: credibility.
+
+Seali is still early. The source on main is ahead of the latest published APK, the stable 2.0.0 release is in preparation, and the closed test is waiting on its first testers. If you want to follow it, the repository is public at github.com/frpboy/Seali, and the closed test is open to anyone willing to opt in and actually use the app for two weeks. That is the whole ask. Twelve people, fourteen days, and a downloader that keeps working because someone is still maintaining it.
+
+Sources: [Seali on GitHub](https://github.com/frpboy/Seali), [Seali releases](https://github.com/frpboy/Seali/releases), [Seal by JunkFood02](https://github.com/JunkFood02/Seal), [Seali privacy policy](https://seali.frpboy.in)
