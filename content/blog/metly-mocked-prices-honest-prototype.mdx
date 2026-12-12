@@ -1,0 +1,61 @@
+export const meta = {
+  title: "Metly: building a gold tracker that admits its prices are mocked",
+  excerpt: "Metly is my Flutter gold and silver tracker. Its prices are still mocked, and the repository says so in the first line. This case study is about why that honesty is the product decision, and what real price data has to prove before a Buy or Wait signal means anything.",
+  publishedAt: "2026-12-12",
+  updatedAt: "2026-12-12",
+  dateLabel: "12 December 2026",
+  readingMinutes: 6,
+  tags: ["Flutter", "Dart", "Android", "Metly"],
+};
+
+Most price apps start with the data feed. Metly started with the interface, and that order forced the most important decision in the project: say plainly, everywhere, that the prices are not real yet.
+
+Metly is my Flutter app for tracking gold and silver, with Buy or Wait signals and AI explanations of market movement. The public repository describes it in one honest sentence: a Flutter UI concept for gold and silver tracking and explanatory market insights, with live prices currently mocked. The web demo carries the same warning. That label is not an apology. It is the difference between a prototype and a misleading product, and this post is about what building in that order taught me.
+
+## Why build the interface before the feed
+
+Gold is not an abstract chart in Kerala. It is a daily household number, checked before weddings, festivals and purchases, and people act on it with real money. That makes a gold tracker a trust product before it is a design product. A beautiful screen showing a wrong or invented price is worse than no screen at all.
+
+So the first version answers interface questions only. Can one screen show gold and silver without clutter? Does a dark theme with gold and silver accents stay readable, or does it turn into jewellery-shop decoration? Where does a Buy or Wait signal sit so it reads as guidance with reasoning, not as a command? Can an AI explanation panel explain a signal without taking over the page?
+
+Those questions do not need a live feed. They need realistic shapes of data, which mocked prices provide, as long as nobody mistakes them for market data. Mocking is a normal engineering tool. Hiding that you mocked is the failure.
+
+## What is actually built
+
+The stack is deliberately plain. Flutter and Dart for the app, `dio` for networking, `shared_preferences` for local storage, and `setState` for state management, with a migration to Provider or Riverpod written into the roadmap rather than pretended into existence. Firebase is configured, a Cloudflare Workers proxy sits in the architecture, and AI insights run through the OpenRouter API, with a setting to choose between Metly Cloud and your own API key.
+
+That last choice matters more than it looks. An AI feature that only works with the developer's key is a demo. Letting a user bring their own key makes the cost and the control visible, and it keeps a free prototype from quietly becoming an unpaid API bill. The proxy exists for the same reason: keys and tokens should not ship inside an app binary where anyone can extract them. The release notes even record a security fix for a timing attack in the proxy token check. Small project, real attack surface, treated that way.
+
+The repository is public under Apache-2.0, with three pre-releases so far. Those are installable Android previews, explicitly not Play Store releases, and the notes document the debug-signing caveat in detail: a preview signed with a different key will not install over an earlier one, so you uninstall first. That is the same honesty rule applied to distribution. A preview that calls itself a release teaches users to distrust the next real one.
+
+## A signal is a claim, and claims need evidence
+
+The feature I care about most is also the one that has to earn its place last: the Buy or Wait signal, based on price trends and festive windows, with an AI explanation of the reasoning.
+
+A signal is advice-shaped. Even with disclaimers, a green Buy label on a gold app will be read as a recommendation by someone deciding whether to purchase this week. That means the signal is only as honest as the data under it: where the price came from, when it was updated, which purity it refers to, and how stale it is allowed to get before the app must stop signalling and say it does not know.
+
+The AI layer raises the stakes again. An explanation generated from a trend can sound confident about causes it has no evidence for. The design rule I am holding Metly to is the same one behind my other projects: the explanation may only explain what the data shows. If the price moved, say it moved, by how much, over what window. Do not invent a reason involving markets the app never observed. Fluent is easy. Grounded is the work.
+
+## What real data has to solve
+
+The roadmap lists integrating live metal price APIs, and that one line hides most of the remaining product work.
+
+First, source and rights. A price feed has a provider, a licence, a cost and rate limits. Scraping a jewellery site because it is convenient is not a data strategy, and it breaks without notice.
+
+Second, units and purity. Gold is quoted per gram and per sovereign, at different purities, and a number without its unit and karat is a trap. The interface already has to make those labels impossible to miss, which the mocked phase is good for testing.
+
+Third, freshness. A cached price from yesterday displayed like today's price is misinformation with good typography. The app needs a visible updated-at time and a stale state that disables signals instead of decorating old numbers.
+
+Fourth, alerts and accounts. Push notifications for price alerts and Firebase Auth with Firestore are both on the roadmap, and both change the privacy shape of the app. A tracker that needs no account today should only ask for one when the feature genuinely requires it.
+
+None of that is glamorous. All of it is the product. The interface was the easy half, and finishing it first was useful precisely because it exposed how much trust machinery the second half needs.
+
+## Where Metly stands
+
+Today Metly is a public prototype: a working Flutter interface, a web demo with mocked prices, Android preview builds, AI explanations through OpenRouter, and a roadmap that names its own gaps, including splitting the growing `main.dart` into a scalable structure before more features land on it.
+
+I could have waited until the feed was live to write about it. But the mocked phase is where the decisions that protect users get made: label the data, separate explanation from evidence, keep keys out of the binary, call a preview a preview. If those habits are not in place before real prices arrive, real prices will not create them.
+
+The next milestone is not a new screen. It is a real, licensed, timestamped price, displayed with its unit, purity and age, and a signal that switches itself off when that price goes stale. Until then, Metly will keep saying its prices are mocked, right where anyone can see it.
+
+Sources: [Metly on GitHub](https://github.com/frpboy/Metly), [Metly releases](https://github.com/frpboy/Metly/releases), [Metly web demo](https://metly-gold.vercel.app/)
