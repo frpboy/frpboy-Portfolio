@@ -1,0 +1,50 @@
+export const meta = {
+  title: "Flutter 3.50.3 and Android Studio Rabbit 3: the safe Android upgrade order",
+  excerpt: "Flutter 3.50.3 shipped on 10 December 2026 with Dart 3.14.3, and Android Studio Rabbit 3 (2026.2.3) is now the stable IDE. Neither update asks for new code, but the order you take them in decides whether your next Android release build is boring or broken.",
+  publishedAt: "2026-12-14",
+  updatedAt: "2026-12-14",
+  dateLabel: "14 December 2026",
+  readingMinutes: 6,
+  tags: ["Flutter", "Android", "Dart", "Android Studio"],
+};
+
+Last week I wrote the Flutter 3.50 upgrade checklist. Since then the toolchain moved again, quietly, in the way that matters most for Android releases. Flutter 3.50.3 shipped on 10 December 2026 with Dart 3.14.3, the third hotfix on top of 3.50.0. Android Studio Rabbit 3, version 2026.2.3, is now listed as the latest stable IDE. Neither release is a feature launch for a Flutter app. Together they are a good test of upgrade discipline: take the patch, update the IDE, and change nothing else in the same step.
+
+## Why 3.50.0 is the version to avoid
+
+The hotfix chain tells the story. Flutter 3.50.0 shipped on 11 November 2026. Version 3.50.1 followed on 20 November, 3.50.2 on 5 December, and 3.50.3 on 10 December. Three patches in a month is not a crisis, but the Android fixes inside them are exactly the kind that break a release build while a debug build looks fine.
+
+In 3.50.1, Gradle configuration failed for Android apps that use plugins with custom or app-only build types. Android builds made with 3.50.0 also dropped assets whose names start with a dot, such as a bundled `.env` file, and assets inside folders whose names start with an underscore. The app then failed at runtime, which is the worst place to learn that a file never shipped. The same patch fixed `--split-per-abi` giving every per-ABI APK the same versionCode when the versionCode was declared only in `AndroidManifest.xml`, and it made that build fail loudly when no positive 32-bit versionCode is set.
+
+If you ship Android builds for anyone, that list is enough reason to skip 3.50.0 entirely. A dropped asset and a duplicated versionCode are both silent until a user or a store review finds them.
+
+## What 3.50.2 and 3.50.3 add
+
+Version 3.50.2 moved Dart to 3.14.2 and fixed a tooling problem worth knowing about: `flutter_tools` retained credentials embedded in http, https or ssh repository URLs, such as an SDK repository URL or `FLUTTER_GIT_URL`. That mainly affects CI setups that put a token in a URL, and it is the kind of fix you want before you audit anything else. The same release fixed generated localizations importing the wrong delegates in apps that use the standalone `material_ui` or `cupertino_ui` packages.
+
+Version 3.50.3 moved Dart to 3.14.3. On Android, it fixes a misleading error where a hyphen in the Gradle `distributionUrl` host or path made a failed build report a false Java and Gradle incompatibility instead of the real error. Anyone downloading Gradle from a mirror with a hyphen in its URL could lose hours chasing the wrong problem. It also fixes an intermittent crash in `toImageSync()` on Android with Impeller's OpenGLES backend during lifecycle changes, and blank or partly drawn pixels when reading back a picture on Impeller with Vulkan. If your app exports images, shares screenshots, or renders widgets to pictures, those two fixes are directly relevant.
+
+None of these patches asks you to change app code. The one behaviour change to plan for is the stricter `--split-per-abi` versionCode check. That is a build configuration fix, not a rewrite.
+
+## Android Studio Rabbit 3 is stable, and mostly adjacent
+
+Android Studio Rabbit 3 (2026.2.3) is now the stable channel release. Its headline features are aimed at native Android work. Views to Compose migration can convert an XML layout, or survey a whole project, using the AI coding agent you choose in the IDE. Google's 9 December post says the agent converts layouts, styles, themes, the hosting Activity or Fragment code, view binding and interaction logic, adapts existing tests, and compares screenshots from before and after the migration. It also records a visual audit report when the screens still do not match, instead of reporting the migration as done.
+
+The other Rabbit 3 features follow the same pattern. A Progress UI shows the phases of long-running agent tasks, with the current step, how long each step took, and what remains. A UI sandbox lets the agent prototype Jetpack Compose previews in memory against your real composables, theme and resources, without writing files until you accept a design. Agentic Journeys run a user flow described in natural language on a connected device or emulator and return a pass or fail report with screenshots.
+
+For a Flutter project, most of that is adjacent rather than essential. Your Dart code is compiled by the Flutter tool, and the Android host module is assembled by Gradle. Rabbit 3 does not change your APK. What it changes is the IDE you open the `android/` folder with, and that is still worth updating on its own schedule, separately from the SDK, so that if a build breaks you know which change caused it.
+
+## The order I would take them in
+
+1. Update Android Studio to Rabbit 3 (2026.2.3) first, open the project, and confirm a normal debug build still works. Change no project files in this step.
+2. Run `flutter upgrade`, then `flutter --version`. It should report Flutter 3.50.3 and Dart 3.14.3.
+3. Check the Android toolchain versions under `android/`. Flutter 3.50 requires Android Gradle Plugin 9.1.1 or later, Gradle 9.3.1 or later, and Kotlin Gradle Plugin 2.4.10 or later when it is applied. The template defaults are AGP 9.3.1, Gradle 9.5.0 and Kotlin Gradle Plugin 2.4.20, and AGP 10 is not supported yet. Remember that `flutter upgrade` does not edit anything under `android/`, so an older project keeps its old versions until you change them.
+4. If you publish per-ABI APKs, confirm a positive 32-bit versionCode is set where the build expects it, because `--split-per-abi` now fails instead of quietly reusing one versionCode.
+5. Check that every bundled asset actually ships, especially dot files and files in underscore folders, if any build in your pipeline was made with 3.50.0.
+6. Build the release artifact and test it on a real Android device. The 3.50 Intent changes only bite in release builds, and the Impeller image fixes are worth exercising if your app exports or shares images.
+
+That sequence is deliberately dull. IDE first, SDK second, toolchain versions third, release build last, with a working build confirmed after each step. When something breaks, and eventually something will, you will know which step to blame.
+
+Flutter 3.50 was a governance release: design libraries leaving the SDK, release builds refusing external Intent extras, and higher Android build tool minimums. The three hotfixes since then are the other half of that story. A framework can set strict new rules and still ship a patch that drops your `.env` asset. Taking 3.50.3, on a current stable IDE, with the release build tested on a real device, is how you get the rules without the surprises.
+
+Sources: [Flutter SDK archive](https://docs.flutter.dev/install/archive); [Raised minimum Android build tool versions](https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions); [Flutter 3.50.3: what changed since 3.50.0](https://www.3i4tech.com/blog/flutter-3-50-3-hotfixes-since-3-50-0); [Migrate your Views UI to Jetpack Compose with Android Studio](https://developer.android.com/blog/posts/migrate-views-ui-to-jetpack-compose); [What's new in Flutter 3.50](https://flutter.dev/blog/whats-new-in-flutter-3-50)
