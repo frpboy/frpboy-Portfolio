@@ -55,5 +55,8 @@ export default function CalInlineEmbed({ calLink }: { calLink: string }) {
     });
   }, [calLink]);
 
-  return <div id="portfolio-cal-inline" className="mt-6 min-h-[560px] w-full overflow-auto border border-white/10 bg-black" />;
+  return <div
+      id="portfolio-cal-inline"
+      className="mt-6 min-h-[560px] w-full overflow-auto border border-white/10 bg-black max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:border-x-0 sm:mx-0 sm:w-full"
+    />;
 }

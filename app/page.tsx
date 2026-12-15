@@ -84,7 +84,7 @@ export default function Home() {
             <VisitorCounter />
           </div>
           <div className="space-y-3 border-t border-white/5 pt-8">
-            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/45">
+            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/60">
               Rahul Muraleedharan · K4NN4N · FrpBoy · Full Stack Development · Automation
             </p>
             <p className="text-xs text-white/55">

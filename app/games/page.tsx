@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { games } from "@/lib/data/games";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "Play 16 free online games in your browser at FRPBOY Games: Snake, 2048, Flappy Bird, Chess, Piano, Tic Tac Toe, Memory Match, Breakout, Minesweeper, Tetris, Bubble Shooter, Runner, Pong, Asteroids, Simon and Connect Four. No download, no sign-up - mobile and desktop.",
   alternates: { canonical: "/games" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/games",
     title: "Games — Rahul Muraleedharan",
