@@ -3,11 +3,11 @@ import { MotionConfig } from "framer-motion";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import SystemStatusBar from "@/components/os/SystemStatusBar";
-import SystemLoader from "@/components/os/SystemLoader";
 import ScrollEngine from "@/lib/animations/ScrollEngine";
 import SystemActivityLog from "@/components/os/SystemActivityLog";
 import VisitorTracker from "@/components/os/VisitorTracker";
-import PortfolioAssistant from "@/components/os/PortfolioAssistant";
+import BootLoaderMount from "@/components/os/BootLoaderMount";
+import DeferredAssistant from "@/components/os/DeferredAssistant";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const jetbrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"], display: "swap" });
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <MotionConfig reducedMotion="user">
           <ScrollEngine>
-            <SystemLoader />
+            <BootLoaderMount />
             <SystemStatusBar />
             <main id="main-content" tabIndex={-1} className="relative flex min-h-screen flex-col pt-11 pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none sm:pb-24">
               <span id="top" className="sr-only" aria-hidden="true" />
@@ -70,7 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </main>
             <SystemActivityLog />
             <VisitorTracker />
-            <PortfolioAssistant />
+            <DeferredAssistant />
           </ScrollEngine>
         </MotionConfig>
       </body>

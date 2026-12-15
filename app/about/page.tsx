@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { OG_IMAGES } from "@/lib/seo";
 const profileStructuredData = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
@@ -47,6 +48,7 @@ export const metadata: Metadata = {
     "About Rahul Muraleedharan (K4NN4N / FrpBoy): from smartphone hardware diagnostics and teaching to full-stack development, platform engineering, and workflow automation, from Kerala, India.",
   alternates: { canonical: "/about" },
   openGraph: {
+    images: OG_IMAGES,
     type: "profile",
     url: "https://frpboy.in/about",
     title: "About Rahul Muraleedharan — K4NN4N / FrpBoy",

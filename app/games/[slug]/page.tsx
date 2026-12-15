@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { games } from "@/lib/data/games";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: game.description,
     alternates: { canonical: "/games/" + game.id },
     openGraph: {
+    images: OG_IMAGES,
       type: "website",
       url,
       title: game.title + " — Rahul Muraleedharan",

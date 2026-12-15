@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { articles } from "@/lib/data/articles";
 import { allPosts, loadMdx, mdxSlugs } from "@/lib/blog";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: item.excerpt,
     alternates: { canonical: "/blog/" + item.slug },
     openGraph: {
+    images: OG_IMAGES,
       type: "article",
       url,
       title: item.title,

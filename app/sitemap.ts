@@ -7,6 +7,11 @@ import { allPosts } from "@/lib/blog";
 
 const siteUrl = "https://frpboy.in";
 
+// Video and post lists come from live sources, so rebuild the sitemap hourly
+// instead of freezing it at build time. A stale sitemap is how dead video
+// URLs got listed while live ones were missing.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await allPosts();
   let videos: Awaited<ReturnType<typeof getAllVideos>> = [];
@@ -26,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl + "/samsung-routines/routines-plus", changeFrequency: "monthly", priority: 0.6 },
     { url: siteUrl + "/open-source", changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl + "/blog", changeFrequency: "monthly", priority: 0.8 },
+    { url: siteUrl + "/book", changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl + "/terms", changeFrequency: "yearly", priority: 0.3 },
     ...projects.map((project) => ({
       url: siteUrl + "/projects/" + project.id,

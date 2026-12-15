@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { projects } from "@/lib/data/projects";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 
 export const metadata: Metadata = {
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description: "Explore selected web, Android, desktop, automation, and open-source projects by Rahul Muraleedharan (K4NN4N / FrpBoy).",
   alternates: { canonical: "/projects" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/projects",
     title: "Projects — Rahul Muraleedharan",

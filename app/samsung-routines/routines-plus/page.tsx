@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 const GALAXY_STORE_URL = "https://galaxystore.samsung.com/detail/com.samsung.android.app.routineplus";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "How to install Routines+ from the Galaxy Store and use it to import a Samsung routine from a downloaded file or a QR code.",
   alternates: { canonical: "/samsung-routines/routines-plus" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/samsung-routines/routines-plus",
     title: "Routines+ help — Rahul Muraleedharan",

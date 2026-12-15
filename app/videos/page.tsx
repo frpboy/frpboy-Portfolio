@@ -11,6 +11,7 @@ import {
   type YoutubeVideo,
 } from "@/lib/data/youtube";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 
 export const revalidate = 3600;
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   keywords: CHANNEL_TAGS,
   alternates: { canonical: "/videos" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/videos",
     title: "Videos — Rahul Muraleedharan",

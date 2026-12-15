@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { projects } from "@/lib/data/projects";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 const openSourceProjects = projects.filter((project) => project.role === "Fork maintainer" || project.role === "Open-source contributor");
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description: "Maintained forks and public upstream contribution references from Rahul Muraleedharan (K4NN4N / FrpBoy). Fork maintenance is distinguished from original authorship and merged upstream work.",
   alternates: { canonical: "/open-source" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/open-source",
     title: "Open-source work — Rahul Muraleedharan",

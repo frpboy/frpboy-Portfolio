@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { samsungRoutines } from "@/lib/data/samsung-routines";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "20 Samsung Modes and Routines examples to copy on any Galaxy phone: battery savers, sleep and focus modes, driving, home and gaming automations. Step by step If and Then setup for One UI, no extra app needed.",
   alternates: { canonical: "/samsung-routines" },
   openGraph: {
+    images: OG_IMAGES,
     type: "website",
     url: siteUrl + "/samsung-routines",
     title: "Samsung Routines — Rahul Muraleedharan",

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { samsungRoutines } from "@/lib/data/samsung-routines";
 import RoutineShare from "@/components/RoutineShare";
 
+import { OG_IMAGES } from "@/lib/seo";
 const siteUrl = "https://frpboy.in";
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: routine.description,
     alternates: { canonical: "/samsung-routines/" + routine.id },
     openGraph: {
+    images: OG_IMAGES,
       type: "website",
       url,
       title: routine.title + " — Rahul Muraleedharan",
