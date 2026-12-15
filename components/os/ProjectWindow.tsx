@@ -179,7 +179,7 @@ export default function ProjectWindow({ project, onClose }: ProjectWindowProps) 
                 {project.tech.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {project.tech.map((technology) => (
-                      <span key={technology} className="border border-white/10 px-2 py-1 text-[9px] uppercase tracking-wide text-white/60">{technology}</span>
+                      <span key={technology} className="inline-flex min-h-6 items-center border border-white/10 px-2 py-1 text-[9px] uppercase tracking-wide text-white/60">{technology}</span>
                     ))}
                   </div>
                 ) : (
