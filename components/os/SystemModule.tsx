@@ -51,7 +51,7 @@ export default function SystemModule({ project, className }: SystemModuleProps) 
       <div className="relative mt-5 space-y-3">
         <div className="flex flex-wrap gap-1.5">
           {project.tech.slice(0, 3).map((technology) => (
-            <span key={technology} className="border border-white/10 px-1.5 py-1 text-[9px] font-mono uppercase text-white/40">{technology}</span>
+            <span key={technology} className="inline-flex min-h-6 items-center border border-white/10 px-1.5 py-1 text-[9px] font-mono uppercase text-white/40">{technology}</span>
           ))}
           {project.tech.length > 3 && <span className="px-1 py-1 text-[9px] text-white/30">+{project.tech.length - 3}</span>}
         </div>
