@@ -3,9 +3,9 @@
 import { memo } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Code2, ExternalLink, GitPullRequest } from "lucide-react";
-import type { Project } from "@/lib/data/projects";
+import type { RegistryEntry } from "@/lib/data/registry";
 
-const statusStyles: Record<Project["status"], string> = {
+const statusStyles: Record<RegistryEntry["status"], string> = {
   "Active development": "text-amber-300",
   "Pre-release": "text-system-blue",
   Prototype: "text-amber-300",
@@ -16,7 +16,7 @@ const statusStyles: Record<Project["status"], string> = {
   "Not verified": "text-amber-200/70",
 };
 
-const statusDotStyles: Record<Project["status"], string> = {
+const statusDotStyles: Record<RegistryEntry["status"], string> = {
   "Active development": "bg-amber-300",
   "Pre-release": "bg-sky-300",
   Prototype: "bg-amber-300",
@@ -28,8 +28,8 @@ const statusDotStyles: Record<Project["status"], string> = {
 };
 
 interface ProjectModuleProps {
-  project: Project;
-  onOpen: (project: Project) => void;
+  project: RegistryEntry;
+  onOpen: (projectId: string) => void;
 }
 
 // Memoize ProjectModule to prevent re-rendering all grid cards on every search keystroke
@@ -59,7 +59,7 @@ function ProjectModuleComponent({ project, onOpen }: ProjectModuleProps) {
         <h3 className="text-2xl font-black uppercase italic tracking-tight text-white transition-colors group-hover:text-system-green">
           <button
             type="button"
-            onClick={() => onOpen(project)}
+            onClick={() => onOpen(project.id)}
             aria-label={"Open project details: " + project.title}
             className="flex items-start gap-2 text-left outline-none focus-visible:underline focus-visible:decoration-system-green focus-visible:decoration-2 focus-visible:underline-offset-4"
           >
@@ -91,7 +91,7 @@ function ProjectModuleComponent({ project, onOpen }: ProjectModuleProps) {
       <div className="relative z-10 mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-[10px] uppercase tracking-wider">
         <button
           type="button"
-          onClick={() => onOpen(project)}
+          onClick={() => onOpen(project.id)}
           aria-haspopup="dialog"
           aria-label={"Inspect record: " + project.title}
           className="inline-flex min-h-9 items-center gap-2 border border-system-green/30 bg-system-green/[0.04] px-3 py-2 text-system-green transition-colors hover:border-system-green/70 hover:bg-system-green/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green"

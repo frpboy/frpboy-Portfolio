@@ -1,10 +1,14 @@
 import Link from "next/link";
 import Dashboard from "@/components/os/Dashboard";
+import { projects } from "@/lib/data/projects";
+import { toRegistryEntry } from "@/lib/data/registry";
 import OriginSection from "@/components/timeline/OriginSection";
 import LogicSection from "@/components/timeline/LogicSection";
 import HeroSection from "@/components/timeline/HeroSection";
 import VisitorCounter from "@/components/os/VisitorCounter";
 import CalBookingLink from "@/components/os/CalBookingLink";
+
+const registryEntries = projects.map(toRegistryEntry);
 
 const personStructuredData = {
   "@context": "https://schema.org",
@@ -53,7 +57,7 @@ export default function Home() {
             <Link href="/blog" className="text-white/65 underline decoration-white/20 underline-offset-4 transition-colors hover:text-system-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green">Blog</Link>
           </div>
         </div>
-        <Dashboard />
+        <Dashboard entries={registryEntries} />
       </section>
 
       <footer id="contact" className="footer relative z-10 overflow-hidden border-t border-white/10 bg-black py-20 sm:py-24">
