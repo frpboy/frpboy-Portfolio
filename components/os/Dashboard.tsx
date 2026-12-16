@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Code2, ExternalLink, GitPullRequest, LayoutGrid, List, Search, SlidersHorizontal } from "lucide-react";
 import ProjectModule from "./ProjectModule";
-import ProjectWindow from "./ProjectWindow";
-import { projects, type Project, type ProjectCategory } from "@/lib/data/projects";
+import ProjectWindowLoader from "./ProjectWindowLoader";
+import { registrySearchText } from "@/lib/data/registry";
+import type { RegistryEntry } from "@/lib/data/registry";
+import type { ProjectCategory } from "@/lib/data/projects";
 
 const categories: { value: ProjectCategory | "all"; label: string }[] = [
   { value: "all", label: "All Work" },
@@ -35,28 +37,6 @@ const registryPriority = [
 // Avoids repeated Map creation, array allocations, and indexOf scans on every keystroke.
 const categoryLabelMap = new Map(categories.map((c) => [c.value, c.label]));
 const priorityRankMap = new Map(registryPriority.map((id, index) => [id, index]));
-const originalOrderMap = new Map(projects.map((p, index) => [p.id, index]));
-const projectSearchIndex = new Map(
-  projects.map((project) => [
-    project.id,
-    [
-      project.title,
-      project.subtitle,
-      project.description,
-      project.status,
-      project.role,
-      categoryLabelMap.get(project.category) ?? project.category,
-      project.problem,
-      project.solution,
-      project.contribution,
-      project.impact,
-      project.architecture,
-      project.highlight,
-      ...project.tech,
-    ].join(" ").toLowerCase(),
-  ])
-);
-
 const featuredGroups = [
   {
     id: "systems-ai",
@@ -84,13 +64,26 @@ const featuredGroups = [
   },
 ];
 
-export default function Dashboard() {
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+export default function Dashboard({ entries }: { entries: RegistryEntry[] }) {
+  const [activeProject, setActiveProject] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<ProjectCategory | "all">("all");
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
-  const openProject = useCallback((project: Project) => setActiveProject(project), []);
+  const originalOrderMap = useMemo(() => new Map(entries.map((p, index) => [p.id, index])), [entries]);
+
+  const projectSearchIndex = useMemo(
+    () =>
+      new Map(
+        entries.map((entry) => [
+          entry.id,
+          registrySearchText(entry, categoryLabelMap.get(entry.category) ?? entry.category),
+        ]),
+      ),
+    [entries],
+  );
+
+  const openProject = useCallback((projectId: string) => setActiveProject(projectId), []);
   const closeProject = useCallback(() => setActiveProject(null), []);
 
   const filteredProjects = useMemo(() => {
@@ -99,7 +92,7 @@ export default function Dashboard() {
 
     // Filter using precomputed lowercased search strings to eliminate O(N) array
     // allocations and string concatenations on every keystroke.
-    return projects
+    return entries
       .filter((project) => {
         const matchesCategory = category === "all" || project.category === category;
         if (!matchesCategory) return false;
@@ -116,15 +109,11 @@ export default function Dashboard() {
           (originalOrderMap.get(a.id) ?? 0) - (originalOrderMap.get(b.id) ?? 0)
         );
       });
-  }, [category, search]);
+  }, [category, search, entries, projectSearchIndex]);
 
   return (
     <section id="selected-work" className="relative mx-auto w-full max-w-7xl space-y-10 scroll-mt-16 px-4 py-8 sm:px-6 md:px-8">
-      <AnimatePresence>
-        {activeProject && (
-          <ProjectWindow project={activeProject} onClose={closeProject} />
-        )}
-      </AnimatePresence>
+      <ProjectWindowLoader projectId={activeProject} onClose={closeProject} />
 
       <header className="mt-6 flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
         <div className="max-w-3xl space-y-4">
@@ -147,7 +136,7 @@ export default function Dashboard() {
           <div>Registry entries</div>
           <div className="mt-2 text-2xl font-bold text-system-green">
             {filteredProjects.length.toString().padStart(2, "0")}
-            <span className="text-sm text-white/55"> / {projects.length.toString().padStart(2, "0")}</span>
+            <span className="text-sm text-white/55"> / {entries.length.toString().padStart(2, "0")}</span>
           </div>
           <div className="mt-1 text-[9px] text-white/55">Matching current filters</div>
         </div>
@@ -171,8 +160,8 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {featuredGroups.map((group) => {
             const groupProjects = group.projectIds
-              .map((id) => projects.find((project) => project.id === id))
-              .filter((project): project is Project => project !== undefined);
+              .map((id) => entries.find((project) => project.id === id))
+              .filter((project): project is RegistryEntry => project !== undefined);
 
             return (
               <article
@@ -201,7 +190,7 @@ export default function Dashboard() {
                       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-wide">
                         <button
                           type="button"
-                          onClick={() => openProject(project)}
+                          onClick={() => openProject(project.id)}
                           aria-haspopup="dialog"
                           className="inline-flex min-h-8 items-center gap-1 text-system-green transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green"
                         >
@@ -337,7 +326,7 @@ export default function Dashboard() {
                     <td className="max-w-[320px] px-3 py-3 text-xs leading-relaxed text-white/70">{project.tech.length ? project.tech.join(" · ") : "—"}</td>
                     <td className="px-3 py-3">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[10px] uppercase tracking-wide">
-                        <button type="button" onClick={() => openProject(project)} aria-haspopup="dialog" className="inline-flex min-h-8 items-center gap-1 text-system-green hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green">
+                        <button type="button" onClick={() => openProject(project.id)} aria-haspopup="dialog" className="inline-flex min-h-8 items-center gap-1 text-system-green hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green">
                           {project.badge ? "[READ CASE STUDY]" : "[INSPECT RECORD]"} <ArrowUpRight aria-hidden="true" size={12} />
                         </button>
                         {project.links?.github && <a href={project.links.github} target="_blank" rel="noopener noreferrer" aria-label={"Source for " + project.title} className="text-white/70 hover:text-system-green"><Code2 aria-hidden="true" size={13} className="inline" /> Source</a>}
