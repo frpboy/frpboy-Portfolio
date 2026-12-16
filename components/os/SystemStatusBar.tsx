@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Terminal } from "lucide-react";
 
 function formatTime(date: Date) {
@@ -19,6 +21,8 @@ const navigation = [
 
 export default function SystemStatusBar() {
   const [time, setTime] = useState("");
+  const pathname = usePathname();
+  const onHome = pathname === "/";
 
   useEffect(() => {
     const updateTime = () => setTime(formatTime(new Date()));
@@ -42,27 +46,32 @@ export default function SystemStatusBar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 grid h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-white/10 bg-black/95 px-2 backdrop-blur-md sm:gap-4 sm:px-4">
-      <a
-        href="#top"
+      <Link
+        href="/"
+        onClick={(event) => {
+          if (!onHome) return;
+          event.preventDefault();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }}
         className="flex min-w-0 items-center gap-1.5 text-white/80 transition-colors hover:text-system-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green sm:gap-2"
         aria-label="Portfolio OS home"
       >
         <Terminal aria-hidden="true" size={14} className="shrink-0 text-system-green" />
         <span className="truncate font-mono text-[9px] font-bold uppercase tracking-wide sm:text-[10px]">Portfolio OS</span>
         <span className="hidden text-[10px] text-white/50 lg:inline">/ Rahul Muraleedharan</span>
-      </a>
+      </Link>
 
       <nav aria-label="Quick navigation" className="flex min-w-0 items-center justify-center gap-0.5 sm:gap-2">
         {navigation.map((item) => (
-          <a
+          <Link
             key={item.href}
-            href={item.href}
+            href={onHome ? item.href : "/" + item.href}
             aria-label={item.number + " " + item.label}
             className="inline-flex min-h-8 shrink-0 items-center justify-center gap-1 px-1.5 font-mono text-[8px] uppercase tracking-wide text-white/75 transition-colors hover:bg-white/[0.06] hover:text-system-green focus-visible:outline focus-visible:outline-2 focus-visible:outline-system-green sm:gap-1.5 sm:px-2 sm:text-[9px] md:px-2.5 md:text-[10px]"
           >
             <span className="text-system-green/90">{item.number}</span>
             <span className="hidden sm:inline">{item.label}</span>
-          </a>
+          </Link>
         ))}
       </nav>
 
