@@ -571,85 +571,85 @@ export const projects: Project[] = [
     tech: [],
     screenshots: [
       {
-        src: "/projects/truebite/user-feed-fries.jpg",
+        src: "/projects/truebite/user-feed-fries.webp",
         alt: "Find your next craving. A loaded-fries review in the food feed.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-feed-biryani.jpg",
+        src: "/projects/truebite/user-feed-biryani.webp",
         alt: "Food worth exploring. A biryani photo with its first-hand review and rating.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-map-local.jpg",
+        src: "/projects/truebite/user-map-local.webp",
         alt: "Explore the map. A closer map view with restaurant labels and pins.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-map-region.jpg",
+        src: "/projects/truebite/user-map-region.webp",
         alt: "A wider view. Map pins across a wider region. This is a supplied capture, not your live location.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-map-overview.jpg",
+        src: "/projects/truebite/user-map-overview.webp",
         alt: "Keep exploring. Another map view with loaded places and clusters.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-post-review.jpg",
+        src: "/projects/truebite/user-post-review.webp",
         alt: "Share your experience. Choose a place, set a rating and write about your visit.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-post-nearby.jpg",
+        src: "/projects/truebite/user-post-nearby.webp",
         alt: "Start with a place. A review form showing nearby picks in this example.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-post-attachments.jpg",
+        src: "/projects/truebite/user-post-attachments.webp",
         alt: "Add the details. Review text, optional photos and tags in the posting form.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-saved-review.jpg",
+        src: "/projects/truebite/user-saved-review.webp",
         alt: "Save a craving. A bookmarked review in Saved Collections.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-saved-empty.jpg",
+        src: "/projects/truebite/user-saved-empty.webp",
         alt: "Before your first save. The empty Saved Collections screen before bookmarking a review.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-profile.jpg",
+        src: "/projects/truebite/user-profile.webp",
         alt: "Your food profile. A profile showing its review count, visit status and quick actions.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-profile-reviews.jpg",
+        src: "/projects/truebite/user-profile-reviews.webp",
         alt: "Your reviews together. Profile collections and recent reviews.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-profile-support.jpg",
+        src: "/projects/truebite/user-profile-support.webp",
         alt: "Stats and support. Profile stats, settings and support links.",
         width: 784,
         height: 1599
       },
       {
-        src: "/projects/truebite/user-settings.jpg",
+        src: "/projects/truebite/user-settings.webp",
         alt: "Your preferences. A Settings capture showing example choices, not the app defaults.",
         width: 784,
         height: 1599
