@@ -1,0 +1,63 @@
+export const meta = {
+  title: "Next.js December security release: patch to 16.5.2 or 15.5.31, then move auth out of Proxy",
+  excerpt: "The scheduled Next.js December security release landed on 15 December 2026 as 16.5.2 and 15.5.31, fixing five high and three medium severity issues. The patch is one command. The policy change in the same post, that Proxy bypasses are no longer classified as vulnerabilities, is the part that should change your code.",
+  publishedAt: "2026-12-16",
+  updatedAt: "2026-12-16",
+  dateLabel: "16 December 2026",
+  readingMinutes: 6,
+  tags: ["Next.js", "React", "TypeScript", "Security"],
+};
+
+Last week I wrote that 16.5 was the upgrade to take before the scheduled security release on 15 December. That release is now out. On 15 December 2026 the Next.js team published 16.5.2 on the Active LTS line and 15.5.31 on the Maintenance LTS line, fixing eight issues: five rated high severity and three rated medium. If you run Next.js in production, one of these two versions is your patch target today:
+
+```bash
+npm install next@16.5.2   # for 16.5
+npm install next@15.5.31  # for 15.5
+```
+
+Those are the exact commands in the release post. There is no new feature in either version to evaluate and no API change to plan around. This is a patch, a rebuild, a deploy, and a check that sign-in, Server Actions, image routes and streaming endpoints still behave. The interesting part of this release is not the patch. It is the classification change announced alongside it.
+
+## Proxy is not an authorization boundary, and now that is policy
+
+Starting with this release, the Next.js team no longer classifies Proxy (middleware) bypasses as vulnerabilities. They will be treated as bugs and fixed through the regular release process. The reasoning in the post is direct: Proxy is not an authorization boundary, and for the past year the team has recommended performing authorization checks close to the data, in Server Components, Server Actions, Route Handlers, or a data access layer, rather than in Proxy. An application that follows that guidance is not exposed when a request bypasses Proxy.
+
+This also explains the arithmetic. The advance announcement two weeks ago counted more issues than the eight that shipped. Two of the counted issues were reclassified as bugs under the new policy and are not included in this release.
+
+Read that as an instruction, not as reassurance. If your app still decides who can see a page or call an API inside `proxy.ts` or `middleware.ts`, and the destination itself does not check again, you are relying on a layer the framework now explicitly refuses to treat as a security boundary. Future ways around it may still get fixed, but as ordinary bugs, on the regular schedule, without a security advisory to warn you. The fix on your side is to move the real check into the code that loads the data, and let Proxy do routing, redirects and headers, the jobs it is actually suited for.
+
+One of the eight advisories in this release makes the same point from the other direction. Duplicate query parameters could bypass authorization enforced in middleware, where the authorization matching depended on the query string and the destination read the first duplicate value. The release post notes that effective authorization in the destination prevents the disclosure. That sentence is the whole lesson: the destination check is what saved you, not the middleware.
+
+## The five high severity issues, and the condition each one needs
+
+Every advisory in this release needs a specific feature or configuration. That is not a reason to delay patching, because the details are public now, but it is how you judge urgency for a given app.
+
+A Server Action redirect chain could disclose platform credentials to an attacker-controlled origin (GHSA-4f2j-f7g9-g3gf). It requires a Server Action that redirects to an app-local route which then redirects to an attacker-controlled origin, and the impact depends on the sensitive custom headers available to the server and their credential scope. If your Server Actions redirect, especially to a destination influenced by user input, this one is yours.
+
+An unsafe `distDir` configuration could expose private build artifacts, including Server Action encryption keys (GHSA-rq6j-fh97-5944). This needs an operator-configured build output directory that overlaps a served static root. The default `.next` output is not affected. Check your config: if you never set `distDir`, this advisory is not about you, and if you did set it, confirm it does not sit inside a folder your server hands out as static files.
+
+An unauthenticated `HEAD` request to a streaming Route Handler could cause unbounded memory allocation (GHSA-88fg-wmqf-r2vf). It requires a streaming `GET` Route Handler without an explicit bodyless `HEAD` handler, plus a producer that keeps working when nobody is consuming the stream. A strictly demand-driven producer does not have the same behaviour. If you stream, for example server-sent events from a Route Handler, this is the advisory to read first, and adding an explicit bodyless `HEAD` handler is a sensible belt-and-braces step even after patching.
+
+The last two highs are both denial of service in Image Optimization. A crafted TIFF image (GHSA-8887-pcm3-cj28) and a PNG with an extreme aspect ratio (GHSA-7v27-pfr2-q832) could each take the optimizer down. Both require attacker-controlled image bytes at a source the optimizer is allowed to fetch, and the post is clear that same-origin user content is sufficient; a remote image allowlist is not required. The PNG case is the subtle one: small compressed inputs could cause large intermediate resize allocations while still satisfying the total pixel limit. If users can upload images, or your app optimizes images from anywhere a user can influence, patch before you debate anything else.
+
+## The three medium severity issues
+
+Prefetching a cross-origin `Link` target in the App Router could lead to cross-site scripting (GHSA-v7pf-f7p7-pj9g). It requires rendering attacker-influenced `Link` targets with segment-cache prefetch enabled, and a victim only has to view the page, no click required. Content security policies and CORS can affect exploitability. The durable habit here is simple: do not render link targets that come from user input without validating them against your own routes.
+
+The duplicate query parameter middleware bypass (GHSA-v3w4-h9c5-whmh) is covered above. It is rated medium, and it is also the last of its kind to arrive as a security advisory, which is exactly why the policy change matters more than this single fix.
+
+Finally, Turbopack font fetching trusted compromised certificate authorities (GHSA-ccxq-p9j9-rxm5), which could let an attacker intercept font fetches. Exploitation needs the certificate capability and network position to intercept an affected fetch, and the post notes this is not an unauthenticated runtime attack against the deployed app. It is a build-time supply chain concern, and patching closes it.
+
+## What to do today
+
+1. Check what you run: `npx next --version`, or the `next` entry in `package.json`. If Next.js is not there, this release does not reach you.
+2. Patch to the fixed version on your line: `npm install next@16.5.2` on 16.5, `npm install next@15.5.31` on 15.5. If you are on an older minor, you are taking that minor upgrade as part of getting these fixes, so give it a branch and a proper test pass.
+3. Build and run the way production does, `npm run build && npm start`, then click through sign-in, Server Action redirects, any page that optimizes user-supplied images, and any streaming Route Handler.
+4. Grep your Proxy or middleware for authorization decisions. Anything that decides access there needs a matching check in the Server Component, Server Action, Route Handler, or data access layer behind it.
+5. Check `distDir` in your config, and validate any `Link` target that comes from user input.
+6. Deploy, then confirm the deployed version, not just the version in your lockfile.
+
+One calendar note for anyone patching on the 15 line: the Next.js support policy says security releases for Next.js 15 continue through 31 January 2027. That makes 15.5.31 a bridge, not a destination. Patch today, and put the move to 16 on the plan for January while it is still a choice instead of an emergency.
+
+The patch itself is ten minutes of work. The policy change is the release. Patch the version, then go and make sure your authorization lives next to your data, because the framework has now told you, in writing, that Proxy will not be treated as the wall.
+
+Sources: [December 2026 Security Release, Next.js blog, 15 December 2026](https://nextjs.org/blog/december-2026-security-release); [Upcoming Next.js December Security Release, announced 1 December 2026](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026); [Next.js Support Policy](https://nextjs.org/support-policy).
