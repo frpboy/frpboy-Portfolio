@@ -109,7 +109,7 @@ export default function Dashboard({ entries }: { entries: RegistryEntry[] }) {
           (originalOrderMap.get(a.id) ?? 0) - (originalOrderMap.get(b.id) ?? 0)
         );
       });
-  }, [category, search, entries, projectSearchIndex]);
+  }, [category, search, entries, projectSearchIndex, originalOrderMap]);
 
   return (
     <section id="selected-work" className="relative mx-auto w-full max-w-7xl space-y-10 scroll-mt-16 px-4 py-8 sm:px-6 md:px-8">
