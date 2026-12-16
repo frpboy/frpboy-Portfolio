@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import type { Project } from "@/lib/data/projects";
@@ -9,8 +9,6 @@ import type { Project } from "@/lib/data/projects";
 // on first click instead of in the initial bundle.
 const ProjectWindow = dynamic(() => import("./ProjectWindow"), { ssr: false });
 
-const recordCache = new Map<string, Project>();
-
 export default function ProjectWindowLoader({
   projectId,
   onClose,
@@ -18,43 +16,30 @@ export default function ProjectWindowLoader({
   projectId: string | null;
   onClose: () => void;
 }) {
-  const [record, setRecord] = useState<Project | null>(null);
-  const requested = useRef<string | null>(null);
+  const [records, setRecords] = useState<Record<string, Project>>({});
 
   useEffect(() => {
-    if (!projectId) {
-      setRecord(null);
-      requested.current = null;
-      return;
-    }
-    const cached = recordCache.get(projectId);
-    if (cached) {
-      setRecord(cached);
-      return;
-    }
-    if (requested.current === projectId) return;
-    requested.current = projectId;
+    if (!projectId || records[projectId]) return;
     let cancelled = false;
     fetch("/api/projects/" + projectId)
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((data: Project) => {
-        recordCache.set(projectId, data);
-        if (!cancelled) setRecord(data);
+        if (cancelled) return;
+        setRecords((previous) => (previous[projectId] ? previous : { ...previous, [projectId]: data }));
       })
       .catch(() => {
-        if (!cancelled) {
-          requested.current = null;
-          onClose();
-        }
+        if (!cancelled) onClose();
       });
     return () => {
       cancelled = true;
     };
-  }, [projectId, onClose]);
+  }, [projectId, records, onClose]);
+
+  const record = projectId ? records[projectId] ?? null : null;
 
   return (
     <AnimatePresence>
-      {record && projectId === record.id && <ProjectWindow project={record} onClose={onClose} />}
+      {record && <ProjectWindow project={record} onClose={onClose} />}
     </AnimatePresence>
   );
 }
