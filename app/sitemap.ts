@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: siteUrl + "/open-source", changeFrequency: "monthly", priority: 0.7 },
     { url: siteUrl + "/blog", changeFrequency: "monthly", priority: 0.8 },
     { url: siteUrl + "/book", changeFrequency: "monthly", priority: 0.7 },
+    { url: siteUrl + "/privacy", changeFrequency: "yearly", priority: 0.3 },
     { url: siteUrl + "/terms", changeFrequency: "yearly", priority: 0.3 },
     ...projects.map((project) => ({
       url: siteUrl + "/projects/" + project.id,

@@ -91,6 +91,8 @@ export default function Home() {
               A small origin note: “FRPBOY” nods to my device-troubleshooting roots — the reset stuck, the curiosity didn&apos;t.
             </p>
             <p className="text-xs text-white/55">
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-white">Privacy</Link>
+              <span aria-hidden="true">·</span>
               <Link href="/terms" className="underline underline-offset-4 hover:text-white">Website terms</Link>
             </p>
           </div>
