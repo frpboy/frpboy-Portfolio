@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Send, X } from "lucide-react";
+import { Send, Terminal as TerminalIcon, X } from "lucide-react";
 import MiniTerminal from "./MiniTerminal";
 
 // Renders the model's **bold** markers as real emphasis without any HTML
@@ -169,7 +169,15 @@ export default function PortfolioAssistant() {
           aria-expanded={open}
           aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
         >
-          <MiniTerminal />
+          {/* On a phone the full terminal preview is too wide for the viewport
+              and ends up covering page text, so below sm it collapses to a
+              compact icon button. The terminal itself still shows from sm up. */}
+          <span className="hidden sm:block">
+            <MiniTerminal />
+          </span>
+          <span className="flex h-11 w-11 items-center justify-center sm:hidden" aria-hidden="true">
+            <TerminalIcon size={18} className="text-system-green" />
+          </span>
         </button>
       </div>
     </div>
