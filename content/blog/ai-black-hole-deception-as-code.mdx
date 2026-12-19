@@ -1,0 +1,49 @@
+export const meta = {
+  title: "AI Black Hole: deception as code, with the brakes on",
+  excerpt: "AI Black Hole is my open source toolkit for observing and constraining automated reconnaissance against web apps. The interesting part is not the decoys. It is the limits around them: monitor first, synthetic data only, and no claim that client code can be made uninspectable.",
+  publishedAt: "2026-12-19",
+  updatedAt: "2026-12-19",
+  dateLabel: "19 December 2026",
+  readingMinutes: 5,
+  tags: ["TypeScript", "Security", "Open Source", "AI Black Hole"],
+};
+
+Most security tools promise to stop the attacker. AI Black Hole starts with a smaller, more honest promise: client-side code can be inspected, so do not pretend otherwise. Reduce what is exposed, keep sensitive logic on the server, watch for suspicious behaviour, and only then consider deception.
+
+AI Black Hole is my open source application security toolkit, public on GitHub under Apache-2.0. It is early development, with no tagged release yet, and the repository says plainly that APIs and package names are provisional and that it is not a production security certification. That status line is part of the design, not fine print.
+
+## Two parts that have to agree
+
+The project has two cooperating parts. The first is an agent skill: instructions that guide a coding agent through repository assessment, threat modelling, safe integration, testing, and documentation. It tells the agent to inspect first, propose changes, preserve project conventions, integrate only justified controls, test normal and authorised traffic, and report limitations.
+
+The second is a runtime library. It provides framework-neutral request observations, explainable policy decisions, bounded rate controls, security events, and opt-in bounded deception primitives, meaning synthetic decoys and canary identifiers. There is a core package, an Express middleware adapter, and a runnable Express example.
+
+Keeping both parts in one repository matters. A skill that recommends controls the runtime cannot actually provide would be documentation theatre. A runtime with no guidance on threat modelling would be easy to install badly. The skill has to describe the real library, including what it does not do.
+
+## Defence first, deception last
+
+The design principles put ordinary security before anything clever. Authentication, authorization, server-side validation, least privilege, and data minimisation come first. Behaviour signals indicate patterns; they do not prove a visitor is an AI agent. Legitimate automation, including authorised integrations, monitoring, accessibility tools, and developer workflows, needs explicit paths rather than being treated as hostile by default.
+
+The runtime is safe by default in a specific way: monitor-only mode is the default. Enforcement and deception require explicit configuration. Deception is disabled unless you turn it on, stays synthetic-only, and never runs while the runtime mode is off.
+
+That ordering is the whole case study. A decoy route is easy to demo. The hard part is making sure a tired developer cannot enable it by accident, fill it with real data, or leave it running unbounded.
+
+## What the bounded part means in code
+
+The current runtime is intentionally small. It provides typed request observations, a basic threshold policy, a bounded in-memory rate limiter, and the opt-in deception primitives. The limiter is process-local, and the README says it is not a distributed rate limiter. Naming that limit in the quick start saves someone from discovering it in production.
+
+Opt-in deception adds synthetic decoy routes and canary identifiers. In enforce mode the adapter serves the synthetic body; in monitor mode access is only observed. Decoy bodies must be synthetic and are size-bounded. Every decoy has a finite lifetime, 24 hours by default, and per-client response budgets are enforced. Matching requests emit security events, and because events record the request path, the documentation warns not to place sensitive data in paths.
+
+A canary works the same bounded way. You can embed its path where only an automated crawler would follow it, for example a disallowed path in robots.txt, and requests carrying the token emit a canary triggered event. It is a signal to investigate, not proof of intent, and the project treats it that way.
+
+Privacy is also a constraint, not a feature toggle. There is no mandatory telemetry service and no external network calls from the core. Decisions are meant to be explainable, changes documented, and there is an emergency disable switch. If a security control cannot be turned off quickly when it misbehaves, it becomes its own incident.
+
+## What it is not
+
+AI Black Hole is not a substitute for a secure application architecture, a WAF, identity controls, secure development practices, or a professional security review. The repository says never to place secrets, real customer records, or production credentials in decoy resources. That sentence should be obvious, and it still needs to be written down, because decoys invite exactly that mistake.
+
+The roadmap keeps the priorities boring: runtime correctness, safe defaults, tests, a useful Express adapter, and an agent skill that can integrate the actual runtime. No launch claims, no user numbers, no production certification. Source checkout needs Node.js 20 or newer, and the check command is the entry point.
+
+If you build web apps and worry about automated scraping or reconnaissance, the useful question is not how to make your code invisible. It is what you exposed, what you can observe, what you can bound, and what you will do when a signal fires. AI Black Hole is my attempt to make those answers code instead of vibes.
+
+Source: [frpboy/ai-black-hole on GitHub](https://github.com/frpboy/ai-black-hole)
