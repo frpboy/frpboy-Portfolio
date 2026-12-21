@@ -1,0 +1,43 @@
+export const meta = {
+  title: "Android 17 QPR3 Beta 6: no new APIs, four fixes worth testing",
+  excerpt: "Android 17 QPR3 Beta 6 shipped on 16 December 2026 with no app-impacting API changes. Four of its fixes still deserve a test pass if your app touches notifications, VoIP audio, or Health Connect.",
+  publishedAt: "2026-12-21",
+  updatedAt: "2026-12-21",
+  dateLabel: "21 December 2026",
+  readingMinutes: 5,
+  tags: ["Android", "Flutter", "Android 17", "Testing"],
+};
+
+Android 17 QPR3 Beta 6 shipped on 16 December 2026, build DP11.261109.014, with the 5 December 2026 security patch level. Google is clear about what a Quarterly Platform Release is: fixes and improvements rolled out to supported devices, delivered to AOSP and to Pixel devices as part of Feature Drops, without app-impacting API changes. That sentence is usually where developers stop reading. It should not be. "No new APIs" means your code does not need to change. It does not mean your app behaves the same, and Beta 6 fixes four behaviours that real apps depend on.
+
+## Notifications with media playing
+
+Two of the four top fixes are in the notification shade, and both need media playback to trigger. The on-screen keyboard could obscure the inline reply text field when active media playback controls were visible. Separately, replying to messages in the notification shade could truncate the sent message when an active media notification was present.
+
+If your app offers inline replies, that second bug is the serious one. A truncated reply is not a visual glitch. It is user content silently altered on its way out, in a flow your own UI never sees because the system shade handles it. Flutter apps are not exempt here: the notification, the reply action, and the keyboard are all platform surfaces, whatever framework drew the rest of the app.
+
+The test is short. Play media so the playback controls are present, receive a message notification with an inline reply action, reply from the shade with a long message, and confirm the full text arrives. Then check the keyboard does not cover the reply field while you type. Five minutes on a Beta 6 device or emulator image settles both.
+
+## VoIP calls on Bluetooth LE Audio
+
+The third fix is microphone audio failing to transmit clearly, or cutting out, during VoIP calls when using Bluetooth LE Audio headsets. Audio routing bugs are the hardest kind to catch in a lab because they need the specific combination of call type and headset. If your app does voice or video calls, this is a reason to run one real call on a Beta 6 build with an LE Audio headset, not just to check that the call connects, but that the other side hears continuous audio for a few minutes.
+
+It is also a reason to read your support inbox differently. "My mic cuts out on calls" reports from users on recent Android builds may be platform bugs with a known fix already shipping, not defects in your audio code. Knowing the fix exists in Beta 6 changes the reply you send.
+
+## Health Connect after permission auto-revoke
+
+The fourth fix is the one I would test first if it applied to me. Health Connect could throw a SecurityException despite permissions being granted, after unused app permissions were automatically revoked. Permission auto-revoke is exactly the kind of system behaviour that produces impossible-looking bug reports: the user granted access, the settings screen agrees, and the app still crashes or fails.
+
+Any app reading Health Connect data should handle a SecurityException as a normal outcome, not a fatal one, and should re-check permission state instead of trusting a cached grant. Beta 6 fixes the platform side. Defensive handling on the app side is still cheap insurance, because the next platform edge case will not announce itself either.
+
+## What to do this week
+
+1. Install Beta 6 on a test device or emulator. Google publishes QPR beta images so apps can be tested against them, and the emulator support listed for Beta 6 covers 64-bit x86 and ARM v8-A.
+2. If you ship inline notification replies, test replying with media playing, with a long message, and confirm nothing is truncated and the keyboard stays clear of the field.
+3. If you ship calls, run one VoIP call through a Bluetooth LE Audio headset and listen for dropouts on the receiving side.
+4. If you read Health Connect, revoke and re-grant permissions, let auto-revoke enter the picture where you can, and confirm a SecurityException cannot crash the flow.
+5. If none of those apply, do nothing. That is the honest answer for most apps, and it is what "no app-impacting API changes" actually means.
+
+The pattern across QPR releases is worth internalising. Beta 5, on 1 December, fixed things like enterprise Wi-Fi PEAP authentication failing during the TLS handshake and the NFC service crashing in a loop. None of that required app code changes either. All of it could generate support tickets that look like your bug. Reading the top-issues list of each QPR beta, and testing only the surfaces your app actually touches, is a small habit that pays for itself the first time a "your app broke" report turns out to be a platform fix already in flight.
+
+Sources: [Android 17 QPR3 release notes](https://developer.android.com/about/versions/17/qpr3/release-notes)
