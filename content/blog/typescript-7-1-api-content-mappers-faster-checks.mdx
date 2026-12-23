@@ -1,0 +1,92 @@
+export const meta = {
+  title: "TypeScript 7.1: the API is back, content mappers land, and checks get faster again",
+  excerpt: "TypeScript 7.1 shipped on 17 December 2026 with a redesigned, split compiler API, content mappers for Vue, Svelte, Astro and MDX files, a stable es2026 target, and another round of speed and memory gains over 7.0. If tooling kept you off TypeScript 7, this is the release that removes that reason.",
+  publishedAt: "2026-12-23",
+  updatedAt: "2026-12-23",
+  dateLabel: "23 December 2026",
+  readingMinutes: 6,
+  tags: ["TypeScript", "Web", "Tooling", "JavaScript"],
+};
+
+TypeScript 7.1 shipped on 17 December 2026, announced by Daniel Rosenwasser on the TypeScript blog. To understand why this release matters, remember what 7.0 was. In July 2026 Microsoft released TypeScript 7, a native port of the compiler written in Go, often around 10 times faster than TypeScript 6.0. That rewrite was the right call for build speed, but it left a gap: the programmatic API that editors, linters, framework checkers and code generators depend on had to be redesigned for a compiler that no longer lives in the same JavaScript process.
+
+Version 7.1 is where that gap closes. It is not a compatibility shim over the old API. It is a new design, and the design choices tell you how Microsoft expects TypeScript tooling to be written from here.
+
+## A split API instead of one monolith
+
+Rather than exposing everything from one module, TypeScript 7.1 organizes its API into focused entry points:
+
+- `typescript/sync`: a synchronous compiler client with compiler options, type-checker and program APIs
+- `typescript/async`: a Promise-based equivalent of the sync client
+- `typescript/fs`: request-scoped full and layered file systems
+- `typescript/ast`: syntax tree node types and enums such as `SyntaxKind` and `ScriptTarget`
+- `typescript/ast/is`: node type guards
+- `typescript/ast/factory`: `create*` and immutable `update*` functions
+- `typescript/wasm`: an experimental WebAssembly entry point, used when the wasip1 package is installed
+
+Splitting the surface this way matters for bundle size and for clarity. A tool that only needs AST node guards should not pull in a full compiler client, and a tool that compiles should say so in its imports.
+
+## Snapshots, and disposal you cannot ignore
+
+The core concept in the new API is the snapshot: a version of all projects and programs at a point in time. You can create a fresh snapshot with `api.createSnapshot`, or derive a new one from a previous snapshot with `snapshot.update()`, supplying only what changed. The announcement's example derives an `after` snapshot from a `before` snapshot with a single file overridden through a file system layer, then reads diagnostics from both. The old snapshot stays valid. That is exactly the model editor sessions and watch mode need, where rebuilding the world on every keystroke is the thing you are trying to avoid.
+
+The file system APIs support the same idea. `createFileSystem` defines a complete virtual file system, `createFileSystemWithLib` adds the compiler's default libraries, and `createFileSystemLayer` overrides selected files while falling back to the base. Generated files, in-memory edits and test fixtures can all be modeled without touching disk.
+
+There is a cost, and the post is direct about it. API, Program and Snapshot objects allocate memory and bookkeeping on the Go side of the boundary. They are `Disposable` objects, and the garbage collector cannot clean them up for you. Declare them with the `using` keyword so they dispose at scope exit, or dispose them manually. Skip that and you leak memory on the Go side. For anyone porting tooling from the old API, this is the new habit to build first, ideally enforced by a lint rule rather than by code review.
+
+## Content mappers: Volar's model becomes a plugin point
+
+The second headline feature is content mappers. Frameworks like Vue, Svelte, Astro and Ember put TypeScript inside single-file components alongside HTML and CSS. MDX embeds it in Markdown. For years, Volar provided the editor experience for these formats by producing virtual TypeScript documents with mappings back to the original file. The limitation was structural: command-line type-checkers integrate with completely different APIs, so they could not really use Volar, and Volar itself had to either take over the editor experience or work around the old API's limits.
+
+In TypeScript 7.1, that model is a first-class plugin point. A content mapper registers for a file extension in `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {},
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "options": { "target": 3.5 }
+    }
+  ]
+}
+```
+
+When a matching file enters the program, TypeScript asks the mapper for a virtual representation plus region mappings, so diagnostics, completions and navigation land on the correct lines in the original file. Mappers have already been prototyped or implemented for Astro, CSS Modules, Ember, MDX, Svelte and Vue, though the post notes some are only published as pre-releases. Check your framework's package status before planning around it.
+
+The safety design is worth copying. Content mappers are arbitrary executables that TypeScript dispatches to, so the command line refuses to run them without an explicit flag:
+
+```bash
+tsc --runExternalCode
+```
+
+In VS Code, content mappers require workspace trust and a separate permission, and can be disabled entirely with the `js/ts.contentMappers.enabled` setting. Executing code from a config file is a supply-chain decision, and 7.1 treats it as one instead of hiding it.
+
+## Language and library additions
+
+Several smaller pieces round out the release:
+
+- `--target es2026` and `--lib es2026` are stable. The library additions include `Math.sumPrecise()`, `Iterator.concat()`, `JSON.rawJSON()`, `Error.isError()`, `getOrInsert()` and `getOrInsertComputed()` on `Map` and `WeakMap`, base64 and hex methods on `Uint8Array`, and `Array.fromAsync()`.
+- Import attributes work in ambient module declarations. `declare module "*" with { type: "text" }` now gives the correct type based on the attribute and errors when a required attribute is missing, instead of keying everything off file extensions. These declarations are not in the built-in libraries, and Microsoft recommends libraries not publish them; end users declare them per project.
+- Source phase imports are supported: `import source SomeModule from "some-module"` returns the parsed, inert module source, which for WebAssembly is a `WebAssembly.Module` you can pass to `WebAssembly.instantiate`. The ECMAScript proposal is still maturing, and JavaScript source imports do very little today, so treat this as WebAssembly infrastructure for now.
+- `--disableDynamicImportExtensionRewriting` opts out of the runtime helper that rewrites extensions in non-literal dynamic imports, which helps projects where content mappers own the output extension logic.
+- An experimental `@typescript/typescript-wasip1-wasm` package ships `lib/tsc.wasm`, runnable as a library, in the TypeScript Playground, in VS Code for the web, or as a WASI command under wasmtime, wasmer or wazero.
+
+## Faster again, with the numbers shown
+
+TypeScript 7.0 was already the speed release. Version 7.1 adds a long list of optimizations, and the announcement publishes a comparison table using 4 type-checker threads and `--noEmit`. Against 7.0, mui-docs went from 19.1s to 8.77s (2.2x, a 54.2% time reduction), sentry from 17.5s to 12.8s (1.4x), vscode from 19.4s to 14.9s (1.3x), and bluesky from 3.97s to 3.3s (1.2x). Memory use dropped between 26.6% and 49.2% across the five listed codebases. These are Microsoft's chosen benchmarks, so read them as direction rather than a promise, but a 26% memory reduction on a large codebase is the kind of change that decides whether a CI runner survives a type-check.
+
+## One stricter check to expect
+
+The notable behavioral change called out in the post is stronger checking around distributive conditional types. When a conditional type distributes over a union, the type parameter inside each branch is effectively a narrower, distinct type, and 7.1 now enforces that. Code that relied on the looser reading, where a constraint declared on the original parameter was assumed to hold inside every branch, can now produce errors. The post's example ends with the new diagnostic: the parameter is only assignable to the non-distributed version of itself. This is a correctness fix, but it means an upgrade branch may surface errors in exactly the clever generic code that is hardest to debug. Budget time for that instead of discovering it in a release pipeline.
+
+## What I would do with this release
+
+1. If you are on TypeScript 7.0, upgrade on a branch with `npm install -D typescript` and run the full type-check in CI. Watch for the distributive conditional type errors and any `lib.d.ts` DOM changes.
+2. If you stayed on 6.x because your tooling needed the old API, check whether your tools have moved to the 7.1 API or content mappers. That blocker is now removable in principle; whether your specific stack has done the work is the real question.
+3. If you use Vue, Svelte, Astro or MDX, look at your framework's content mapper package and its release status. The prize is one checker for the whole project, editor and command line alike, but pre-release means test first.
+4. If you write TypeScript tooling, read the API docs linked from the announcement and build the `using` disposal habit into your code from the first commit.
+
+TypeScript 7.0 proved the native compiler. TypeScript 7.1 makes it a platform other tools can build on again. That is the release worth taking before the year ends.
+
+Source: [Announcing TypeScript 7.1, TypeScript blog, 17 December 2026](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
