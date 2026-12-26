@@ -1,0 +1,48 @@
+export const meta = {
+  title: "TesterCircle: building for the 12 testers, 14 days problem",
+  excerpt: "TesterCircle is my India-first, free test-for-test exchange for Google Play closed testing and TestFlight feedback. This case study is about the mechanism underneath it: credits for showing up daily, a demo mode that never pretends to be real, and a first listing still sitting at 0 of 12 testers.",
+  publishedAt: "2026-12-26",
+  updatedAt: "2026-12-26",
+  dateLabel: "26 December 2026",
+  readingMinutes: 5,
+  tags: ["Next.js", "Supabase", "Android", "TesterCircle"],
+};
+
+Every indie Android developer with a new personal Play account hits the same wall. Before you can apply for production access, Google wants a closed test with at least 12 testers opted in for at least 14 days. The rule itself is reasonable. Finding 12 real people who will install your app, actually use it, and stay opted in for two weeks is the hard part.
+
+TesterCircle is my attempt at that problem: an India-first, free test-for-test exchange for Google Play closed testing and iOS TestFlight feedback. No paid testers and no fake installs, because Google can reject production access when testers are not genuinely engaged. The exchange is the mechanism. The longer idea is a place where developers meet their first real users.
+
+It is early. The public repository was created on 2 December 2026, the landing page is live, and the first listing, my own Seali, still shows 0 of 12 testers stamped in as I write this. I am publishing the case study anyway, because the design decisions are the interesting part, and pretending the numbers are better than they are would break the one rule the whole project depends on.
+
+## Credits for showing up, not for signing up
+
+The core loop is deliberately simple. Join an app as a tester and you earn 1 credit. Check in on a commitment each day and you earn 1 more, with one check-in per day enforced by a unique constraint in the database. Your first app listing is free. Every later app costs 3 credits.
+
+That shape matters. A system that only rewards joining would fill up with people who opt in and disappear, which is exactly the behaviour that gets production access rejected. Paying credits for the daily check-in rewards the boring part: opening the app again on day 9, when nobody is excited anymore. The dashboard shows Day N of 14 for each commitment, so the obligation is visible instead of buried in a chat thread.
+
+Balances are not just a number a client can edit. In the current build, balance changes go through one Postgres function that writes the ledger row and updates the balance atomically, and clients cannot write the ledger table or change the credit column directly. For a free community tool that sounds like overkill, until the first dispute about who earned what. An auditable ledger settles that argument with records instead of screenshots.
+
+## A demo mode that says it is a demo
+
+TesterCircle is built with Next.js, TypeScript, Supabase for Google Auth and Postgres, and Tailwind CSS, deployed on Vercel. It is also an installable PWA with Web Push notifications for daily check-in reminders, a new tester joining, and Day 14 completion.
+
+The part I would keep in any rebuild is the demo mode. If the Supabase environment variables are missing, the app runs locally with seeded data and a clearly labelled local demo login. The README states it plainly: demo mode never pretends to be real auth or a real database. That sounds like a small copy decision. It is not. A tester exchange lives on trust that the person on the other side is real, so the software should never blur the line between sample data and real commitments, even in development.
+
+The install gate follows the same logic. The landing page and signup stay public in a normal browser tab, because people need to find the thing and install it. The dashboard, app board, and check-in actions sit behind the installed PWA. Push notifications only make sense once the app is on the home screen, and on iPhone they only work on iOS 16.4 or newer after Add to Home Screen. The landing page says that honestly instead of promising reminders it cannot deliver.
+
+## Trust features before growth features
+
+The December build added the unglamorous layer: public member profiles with reputation computed from records, feedback entries with no ratings and no review asks, and reports with a moderator queue where every decision writes an audit row. Play email addresses are never shown on public profiles.
+
+Early members can hold a permanent Founding Member role, granted by the project owner, with Ambassador and Moderator roles beside it. That is a deliberate bet: the first people who test honestly for strangers are doing the hardest work in the system, and a permanent record of that is worth more than a points balance that resets.
+
+## What is not solved yet
+
+The honest status list is longer than the feature list. The first listing is still at 0 of 12. A reciprocal system has a cold start problem by definition: nobody wants to be the first to test when there is nobody to test back. Credits, founding roles, and starting with Indian indie developers in the same time zone are my answers so far, and none of them is proven yet.
+
+There is also a line TesterCircle must never cross. The moment testing becomes paid or incentivised installs, it stops being genuine engagement and starts risking the very Play accounts it exists to help. Free forever and reciprocal is not a pricing decision. It is the compliance boundary.
+
+If you are stuck at the closed testing wall, the useful question is not where to buy 12 installs. It is who will still be opening your app on day 14, and what you gave them in return. TesterCircle is my attempt to make that exchange fair, visible, and recorded.
+
+Source: [frpboy/tester-exchange on GitHub](https://github.com/frpboy/tester-exchange)
+Live site: [testercircle-six.vercel.app](https://testercircle-six.vercel.app)
