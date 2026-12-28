@@ -1,0 +1,66 @@
+export const meta = {
+  title: "Flutter 3.50.4: the Impeller leak, the hanging pub prompt, and debug services that check Origin",
+  excerpt: "Flutter 3.50.4 is the current stable release with Dart 3.14.4, and its changelog has only four entries. Two of them matter: an Impeller GPU memory leak on Android platform views, and local debug services that finally validate Host and Origin headers.",
+  publishedAt: "2026-12-28",
+  updatedAt: "2026-12-28",
+  dateLabel: "28 December 2026",
+  readingMinutes: 5,
+  tags: ["Flutter", "Android", "Dart", "Impeller"],
+};
+
+Flutter 3.50.4 is the current stable release, bundling Dart 3.14.4. It is the fourth hotfix on the 3.50 line, following 3.50.3 on 10 December 2026, and the whole changelog is four entries long. That is a short list, but it is a well aimed one. One entry fixes a memory leak on Android. One closes a hole in local debugging tools. The other two remove friction that developers were probably blaming on themselves.
+
+Hotfixes only land on the latest stable version. The Flutter changelog says so plainly, and it is the reason a patch like this should not sit in a backlog. Staying on 3.50.0 to 3.50.3 does not mean staying on a known good version. It means staying on the bugs below, with no fix coming to that version.
+
+## GPU memory that grows every frame
+
+The Android entry, flutter/194406, describes a specific setup: Flutter UI drawn over a platform view, with Hybrid Composition++ enabled, on Impeller with Vulkan. In that setup, GPU memory grew every frame until the app went to the background.
+
+Platform views are not exotic. They are how a Flutter app embeds a native Android view, and the common cases are maps, web views, and camera previews. Putting Flutter UI over one is equally normal: a search bar over a map, controls over a preview, a bottom sheet over a web view. Hybrid Composition++ exists to make that composition perform well. So the affected setup is close to the recommended setup for exactly the screens users keep open longest.
+
+That combination is what makes the leak dangerous. A per-frame leak does not fail a smoke test. The screen opens, the overlay renders, everything looks right. The cost accumulates while the user is doing the thing the screen exists for, and it presents as gradual jank, then memory pressure, then the system killing the app. Backgrounding the app resets the growth, which makes the report from a user sound intermittent and hard to reproduce.
+
+If your app has Flutter UI over a platform view on Android, the test after upgrading is simple and worth doing deliberately. Open that screen, leave it visible and animating for a few minutes, and watch GPU memory. Before this patch it climbed. After it, it should hold steady.
+
+## Debug services that answer anyone
+
+The second entry, flutter/198472, is about the tools that run on your own machine. When running local web or VM service debugging tools on any platform, the `dwds`, `dds`, `devtools_shared` and `sse` packages did not enforce `Host`, `Origin`, and `Sec-Fetch-Site` header validation. In 3.50.4 they do.
+
+A debug service is powerful by design. It exists to inspect and control a running app, so the question of who may talk to it is not a formality. A local port is reachable by more than your IDE. Any page open in your browser can try to reach localhost, and header checks are how a local service tells a request from its own interface apart from a request that arrived from somewhere else. Skipping those checks meant the service trusted callers it had no reason to trust.
+
+The practical consequence cuts the other way for a small group of setups. If you reach DevTools or the VM service through a reverse proxy, a tunnel, or a custom cross-origin arrangement, requests that worked before may now be refused. That is the fix working as intended, not a regression to route around. The supported shape is the standard local workflow. If your setup depends on cross-origin access to a debug service, treat the refusal as a prompt to look at why that access exists at all.
+
+This also continues a pattern in the 3.50 line. An earlier hotfix, 3.50.2, stopped `flutter_tools` from retaining credentials embedded in repository URLs. Neither change adds a feature. Both remove a way for credentials or control to leak through tooling that developers run every day without thinking about it. That is the right direction for a mature SDK.
+
+## The prompt that ignored the keyboard
+
+The third entry, flutter/197031, fixes interactive `flutter pub` commands on Linux, macOS, and Windows. Commands that prompt on stdin, such as `flutter pub cache clean`, printed the prompt and then hung indefinitely.
+
+There is not much to analyse here, except the cost. A hanging prompt looks like a terminal problem, a shell problem, or user error. People retry, open a new terminal, check their input method, and only later suspect the tool. Bugs that mimic user error burn more time than bugs that crash loudly, because the first hour goes into doubting the wrong layer. The fix is small. The time it returns is not.
+
+## Dart 3.14.4 and a silent wrong answer
+
+The fourth entry, flutter/198772, updates the bundled Dart SDK to 3.14.4. That Dart patch fixes a `dart2wasm` compiler case where an explicitly passed `null` could be treated as an omitted argument, when overrides declared different defaults for the same optional parameter.
+
+The setup is narrow: an optional nullable parameter, different defaults in a base method and an override, compiled to WebAssembly. But the failure mode is the worst category. The program does not crash. It runs with a value the caller did not pass, and the result is quietly wrong. Explicit `null` and omitted are different inputs, and a compiler that merges them breaks a contract the language makes clearly. If you ship Flutter web or standalone Dart Wasm, this is one more reason the bundled SDK version matters, not just the framework version.
+
+## The upgrade, and what to verify
+
+The upgrade itself is two commands:
+
+```bash
+flutter channel stable
+flutter upgrade
+```
+
+Then confirm the result instead of assuming it:
+
+```bash
+flutter --version
+```
+
+It should report Flutter 3.50.4 and Dart 3.14.4. After that, verify the two surfaces this release actually touches. First, an Android screen with Flutter UI over a platform view, left open and animating while you watch memory. Second, your normal DevTools and debugging session, especially if your setup is not the plain local one.
+
+What this release does not ask for is new app code. No API changed, no migration is required, and nothing in the four entries changes how you write widgets. It asks for something simpler and easier to postpone: be on the version where the leak, the hanging prompt, and the unchecked debug service are already fixed. Four entries is a short changelog. For the apps hitting the first two, it is not a small release.
+
+Sources: [Flutter 3.50.4 release](https://github.com/flutter/flutter/releases/tag/3.50.4), [Flutter CHANGELOG](https://raw.githubusercontent.com/flutter/flutter/master/CHANGELOG.md)
