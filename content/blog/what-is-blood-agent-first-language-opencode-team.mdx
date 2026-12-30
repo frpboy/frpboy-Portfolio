@@ -1,0 +1,49 @@
+export const meta = {
+  title: "What is Blood? The agent-first language from the OpenCode team",
+  excerpt: "Blood is a new systems language built for agent-written code: effects in signatures, ownership without a garbage collector, deterministic tests and structured concurrency. Learned by building racecheck.",
+  publishedAt: "2026-12-30",
+  updatedAt: "2026-12-30",
+  dateLabel: "30 December 2026",
+  readingMinutes: 5,
+  tags: ["Blood", "Programming Languages", "Open Source", "Developer Tools"],
+};
+
+Most new programming languages promise to be faster, safer or simpler. [Blood](https://blood-lang.org) promises something different: it is built for a world where AI agents write a lot of the code, and humans need to trust, check and steer that code.
+
+Blood is created and led by [Kit Langton](https://github.com/kitlangton) at [Anomaly](https://github.com/anomalyco), the team behind [OpenCode](https://opencode.ai). The source is on GitHub at [anomalyco/blood](https://github.com/anomalyco/blood).
+
+I spent a morning with it and built [racecheck](https://github.com/frpboy/racecheck), a CLI that races API endpoints in parallel and reports the fastest healthy one. Try it at [racecheck.frpboy.in](https://racecheck.frpboy.in) and read the build story in [racecheck: building an endpoint racer in Blood in one morning](https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood). This post is about the language itself.
+
+## The problem Blood is solving
+
+When an agent writes code, the hard part is not typing. The hard part is knowing what the code actually does. Does it touch the network? The filesystem? The clock? Can it fail, and how? In most languages, you read the whole call tree to answer that. Blood makes those answers part of the function signature.
+
+## Effects you can read: needs and fails
+
+```blood
+pub fn probe_once(url: str, options: ProbeOptions) -> ProbeResult needs { http.Client }
+```
+
+That one line from racecheck tells you the function uses an HTTP client. No hidden network calls. The root wires real services in with `provide`, tests wire in fakes. In racecheck, the live HTTP client is replaced with Blood's stub client in tests, so the probe test runs with no network at all.
+
+## Ownership, concurrency and the agent loop
+
+Blood checks ownership at compile time, with no garbage collector and no lifetime annotations. It compiles to native code and WebAssembly. Structured concurrency includes scoped tasks, parallel mapping, cancellation, timeouts and a `race` construct. racecheck uses a deterministic race test and a property test, so timing behaviour is proven without flaky real sleeping.
+
+Blood ships with a skill file for coding agents and a tight loop: edit, `blood test`, then `blood check` and `blood lint`. The linter caught a real bug in my string interpolation before it shipped.
+
+## Honest limits
+
+Blood is early pre-alpha. It will change a lot, there is no backward compatibility before 1.0, the ownership checker has known gaps, and its cryptography and TLS are unaudited. Do not use it in production yet.
+
+## Try it
+
+```sh
+curl -fsSL https://blood-lang.org/install.sh | sh
+export PATH="$HOME/.blood/bin:$PATH"
+blood guide
+```
+
+Then see a real small program end to end: [racecheck on GitHub](https://github.com/frpboy/racecheck), the [v0.2.0 release](https://github.com/frpboy/racecheck/releases/tag/v0.2.0), the [browser companion](https://racecheck.frpboy.in), and the build story on this blog: [racecheck: building an endpoint racer in Blood](https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood). Also on Hashnode: [What is Blood?](https://frpboy.hashnode.dev/what-is-blood-the-agent-first-language-from-the-opencode-team) and [racecheck: racing endpoints in Blood](https://frpboy.hashnode.dev/racecheck-racing-endpoints-in-blood-an-agent-first-language).
+
+Blood is not ready to bet a company on. It is ready to learn from, especially if you write code with agents and want the language itself to keep that code honest.
