@@ -1,0 +1,56 @@
+export const meta = {
+  title: "racecheck: building an endpoint racer in Blood in one morning",
+  excerpt: "racecheck races API endpoints in parallel and reports the fastest healthy one. It is built in Blood, the agent-first language from Kit Langton at Anomaly, the OpenCode team. This is the build story: effects, stub-client tests, deterministic races, and the honest limits.",
+  publishedAt: "2026-12-30",
+  updatedAt: "2026-12-30",
+  dateLabel: "30 December 2026",
+  readingMinutes: 5,
+  tags: ["Blood", "CLI", "Open Source", "racecheck"],
+};
+
+This morning I built [racecheck](https://github.com/frpboy/racecheck), a small CLI that answers a question I keep asking by hand: out of these similar endpoints, regions, mirrors or providers, which one should I use right now?
+
+It probes them in parallel with a timeout, ranks healthy endpoints first, and prints the winner. You can try the browser companion at [racecheck.frpboy.in](https://racecheck.frpboy.in), read the [v0.2.0 release](https://github.com/frpboy/racecheck/releases/tag/v0.2.0), or install the Linux binary with one command from the README.
+
+The interesting part is the language. racecheck is built in [Blood](https://blood-lang.org), created and led by [Kit Langton](https://github.com/kitlangton) at [Anomaly](https://github.com/anomalyco), the team behind [OpenCode](https://opencode.ai). If the language is new to you, start with [What is Blood? The agent-first language from the OpenCode team](https://frpboy.hashnode.dev/what-is-blood-the-agent-first-language-from-the-opencode-team). This post is the tool build itself.
+
+## Why an endpoint racer shows what Blood is for
+
+My first ideas were ordinary utilities. They would have looked the same in Python, Go or Rust. An endpoint racer is different, because the product itself is concurrency, timeouts, failure handling and testability. That is exactly what Blood is built around.
+
+A Blood function declares the services it needs:
+
+```blood
+pub fn probe_once(url: str, options: ProbeOptions) -> ProbeResult needs { http.Client }
+```
+
+No hidden network calls. The root wires the real client in with `provide`. Tests wire in a stub client, so the probe test runs with no network at all. A deterministic task test proves the faster replica responds first, every run, with no real sleeping. A property test generates statuses and latencies and checks the winner is always the fastest healthy endpoint.
+
+## What shipped in v0.2.0
+
+The first version raced endpoints and printed a table or JSON. Then I finished it properly the same morning:
+
+- Rounds with median, min and max latency, plus success counts
+- Retries and interval for flaky endpoints
+- HEAD probes and expected status lists like `200,204` or `200-299`
+- Custom headers and User-Agent, with values never printed
+- Endpoint config files, one URL per line
+- Table, JSON, CSV and winner-only output
+- A one-line installer with SHA256 verification
+- CI running test, check, lint, build and a smoke test
+
+14 tests pass, check and lint are clean, and the local live probes were verified against a test server: config file with 3 rounds, HEAD with expected 204, JSON, CSV, quiet mode, retries, and custom headers.
+
+## Safety defaults, because probing is power
+
+A tool that fetches arbitrary URLs can be abused, so racecheck is fail-closed. HTTPS only by default. Localhost and private IPs are blocked unless you pass `--allow-private` for your own local servers. URLs with credentials are rejected. At most 20 endpoints per run, response bodies capped and never printed, and framing headers like Host cannot be overridden.
+
+The browser companion follows the same rule. It probes from the visitor's own browser, and when CORS hides a status it says "reachable, status hidden by CORS", never a fake confirmed 200. There is deliberately no public server-side arbitrary-URL probing, because that is an SSRF and abuse surface.
+
+## Honest limits
+
+Blood is early pre-alpha. It will change a lot, there is no backward compatibility before 1.0, and its cryptography and TLS are unaudited. racecheck is a developer utility for public health endpoints, not a production dependency, and the README says so plainly.
+
+That honesty is the point of building in public. The tool is real, the tests are real, the release is real, and so are the limits.
+
+Source: [frpboy/racecheck on GitHub](https://github.com/frpboy/racecheck) · Tool: [racecheck.frpboy.in](https://racecheck.frpboy.in) · Language: [What is Blood?](https://frpboy.hashnode.dev/what-is-blood-the-agent-first-language-from-the-opencode-team) · Story: [racecheck on Hashnode](https://frpboy.hashnode.dev/racecheck-racing-endpoints-in-blood-an-agent-first-language)
