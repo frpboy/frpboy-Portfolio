@@ -667,4 +667,22 @@ export const projects: Project[] = [
       liveLabel: "Open app"
     }
   }
+],
+  {
+    id: "racecheck",
+    title: "racecheck",
+    subtitle: "Race endpoints, pick the fastest healthy one",
+    role: "Creator",
+    category: "tool",
+    status: "Live deployment",
+    tech: ["Blood", "CLI", "HTTP", "Structured concurrency"],
+    description: "A parallel endpoint racer built in Blood, the agent-first language from Kit Langton at Anomaly, the OpenCode team. It probes regions, mirrors or providers in parallel and reports the fastest healthy one.",
+    problem: "Choosing between similar API endpoints, regions or mirrors usually means manual pings and guesswork.",
+    solution: "Probe endpoints in parallel with timeouts, rounds and median latency, rank healthy ones first, and print the winner as a table, JSON, CSV or a single URL for scripts.",
+    contribution: "Designed and built the Blood CLI, browser companion, installer, CI and release in one morning, with stub-client tests that touch no network.",
+    impact: "Blood is early pre-alpha and its TLS is unaudited, so racecheck is a developer utility for public health endpoints, not a production dependency.",
+    architecture: "Blood native CLI with explicit http.Client effect, structured concurrency, deterministic and property tests, plus a browser companion that probes from the visitor's own network.",
+    highlight: "Effects, deterministic races and property tests, in a real shipped tool.",
+    links: { github: "https://github.com/frpboy/racecheck", live: "https://racecheck.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood" },
+  },
 ];
