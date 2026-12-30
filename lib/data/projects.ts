@@ -666,8 +666,8 @@ export const projects: Project[] = [
       live: "https://trubite.tech/home",
       liveLabel: "Open app"
     }
-  }
-],
+  },
+  
   {
     id: "racecheck",
     title: "racecheck",
