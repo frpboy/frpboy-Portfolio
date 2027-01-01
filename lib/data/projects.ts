@@ -771,7 +771,6 @@ export const projects: Project[] = [
     highlight: "Useful log counts with no upload, by construction.",
     links: { github: "https://github.com/frpboy/loglens", live: "https://loglens.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/five-more-tools-in-blood" }
   },
-];
   {
     id: "exifscrub",
     title: "exifscrub",
@@ -857,3 +856,4 @@ export const projects: Project[] = [
     highlight: "Staleness made visible before it becomes a migration.",
     links: { github: "https://github.com/frpboy/depage", live: "https://depage.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/five-more-blood-tools-exifscrub-apidiff-sqllint-a11ycheck-depage" },
   },
+];
