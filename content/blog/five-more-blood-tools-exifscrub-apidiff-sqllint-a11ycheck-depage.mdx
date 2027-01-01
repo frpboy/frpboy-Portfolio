@@ -1,13 +1,13 @@
-export const metadata = {
+export const meta = {
   title: "Five more Blood tools: exifscrub, apidiff, sqllint, a11ycheck and depage",
   excerpt: "A second batch of five small Blood CLIs for photo privacy, API contracts, SQL migrations, accessibility checks and dependency staleness — each built around effects, concurrency or fake-service tests.",
-  date: "2027-01-01",
+  publishedAt: "2027-01-01", updatedAt: "2027-01-01", dateLabel: "1 January 2027", readingMinutes: 5,
   tags: ["Blood", "CLI", "Open Source", "Developer Tools"],
 }
 
 # Five more Blood tools: exifscrub, apidiff, sqllint, a11ycheck and depage
 
-The first batch — certwatch, snapcheck, headerprobe, portpulse and loglens — is in [Five more tools in Blood](/blog/five-more-tools-in-blood). This is the second five, following [racecheck](/blog/racecheck-building-endpoint-racer-in-blood). All five are v0.1.0, built with Blood 0.0.28 (pre-alpha), and submitted to BloodBuilds. Between them they carry 44 tests: exifscrub 7, apidiff 8, sqllint 10, a11ycheck 9 and depage 10.
+The first batch — certwatch, linkrot, envdoctor, dupcheck and loglens — is in [Five more tools in Blood](/blog/five-more-tools-in-blood). This is the second five, following [racecheck](/blog/racecheck-building-endpoint-racer-in-blood). All five are v0.1.0, built with Blood 0.0.28 (pre-alpha), and submitted to BloodBuilds. Between them they carry 44 tests: exifscrub 7, apidiff 8, sqllint 10, a11ycheck 9 and depage 10.
 
 Each one needed something the previous tools only touched: declared effects, real concurrency, or tests against a fake service instead of the network.
 
