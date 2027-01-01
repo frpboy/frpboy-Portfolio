@@ -873,4 +873,21 @@ export const projects: Project[] = [
     highlight: "A Kuma-style monitor, clean-room, in a single Blood binary.",
     links: { github: "https://github.com/frpboy/bloodpulse", live: "https://bloodpulse.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/bloodpulse-uptime-monitor-in-blood" }
   },
-  ];
+   {
+    id: "treepulse",
+    title: "treepulse",
+    subtitle: "Disk treemap that never deletes",
+    role: "Creator",
+    category: "tool",
+    status: "Live deployment",
+    tech: ["Blood", "CLI", "Treemap", "Structured concurrency"],
+    description: "A clean-room WinDirStat-style disk usage treemap built in Blood. Parallel scan, squarified treemap, terminal report and a local serve UI. Report only: it never deletes.",
+    problem: "Disk tools that clean up can delete the wrong thing, and MFT-based scanners are platform-specific.",
+    solution: "Walk directories in parallel with a bounded worker pool, aggregate sizes, and render a treemap plus largest-entries report. No MFT parsing and no deletion path.",
+    contribution: "Designed and built the clean-room Blood CLI, treemap UI, release and live deployment, with 7 tests passing.",
+    impact: "Blood is pre-alpha (0.0.28), so treepulse v0.1.0 is a developer utility, not a production dependency.",
+    architecture: "Blood 0.0.28 native binary, structured concurrency for scanning, squarified treemap layout, local HTTP serve mode.",
+    highlight: "See what fills the disk. Delete nothing by accident.",
+    links: { github: "https://github.com/frpboy/treepulse", live: "https://treepulse.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/treepulse-disk-treemap-in-blood" },
+  },
+];
