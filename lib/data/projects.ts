@@ -686,7 +686,7 @@ export const projects: Project[] = [
     links: { github: "https://github.com/frpboy/racecheck", live: "https://racecheck.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood" },
   },
 
-{
+  {
     id: "certwatch",
     title: "certwatch",
     subtitle: "TLS certificate expiry, checked in parallel",
@@ -856,7 +856,7 @@ export const projects: Project[] = [
     highlight: "Staleness made visible before it becomes a migration.",
     links: { github: "https://github.com/frpboy/depage", live: "https://depage.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/five-more-blood-tools-exifscrub-apidiff-sqllint-a11ycheck-depage" },
   },
-{
+  {
     id: "bloodpulse",
     title: "bloodpulse",
     subtitle: "Self-hosted uptime monitor in one Blood binary",
@@ -873,7 +873,7 @@ export const projects: Project[] = [
     highlight: "A Kuma-style monitor, clean-room, in a single Blood binary.",
     links: { github: "https://github.com/frpboy/bloodpulse", live: "https://bloodpulse.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/bloodpulse-uptime-monitor-in-blood" }
   },
-   {
+  {
     id: "treepulse",
     title: "treepulse",
     subtitle: "Disk treemap that never deletes",
