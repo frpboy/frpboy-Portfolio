@@ -1,0 +1,58 @@
+export const metadata = {
+  title: "Five more Blood tools: exifscrub, apidiff, sqllint, a11ycheck and depage",
+  excerpt: "A second batch of five small Blood CLIs for photo privacy, API contracts, SQL migrations, accessibility checks and dependency staleness — each built around effects, concurrency or fake-service tests.",
+  date: "2027-01-01",
+  tags: ["Blood", "CLI", "Open Source", "Developer Tools"],
+}
+
+# Five more Blood tools: exifscrub, apidiff, sqllint, a11ycheck and depage
+
+The first batch — certwatch, snapcheck, headerprobe, portpulse and loglens — is in [Five more tools in Blood](/blog/five-more-tools-in-blood). This is the second five, following [racecheck](/blog/racecheck-building-endpoint-racer-in-blood). All five are v0.1.0, built with Blood 0.0.28 (pre-alpha), and submitted to BloodBuilds. Between them they carry 44 tests: exifscrub 7, apidiff 8, sqllint 10, a11ycheck 9 and depage 10.
+
+Each one needed something the previous tools only touched: declared effects, real concurrency, or tests against a fake service instead of the network.
+
+## exifscrub — strip photo metadata before sharing
+
+[exifscrub](https://exifscrub.frpboy.in) removes EXIF, XMP and IPTC metadata — GPS coordinates, camera serials, timestamps, creator fields — from JPEG and PNG files, in place or to a clean copy, with `--check` reporting what would be removed without writing. Originals are left untouched unless you ask otherwise.
+
+Limits: JPEG and PNG only — no HEIC, TIFF or WebP. It strips metadata segments; it does not re-encode pixels, blur faces, or remove metadata baked into the image itself. Seven tests cover segment parsing and the dry-run path.
+
+Source: [github.com/frpboy/exifscrub](https://github.com/frpboy/exifscrub)
+
+## apidiff — OpenAPI breaking-change checker
+
+[apidiff](https://apidiff.frpboy.in) compares two OpenAPI 3.x documents and classifies every change as breaking, warning or safe: removed paths and operations, newly required parameters, narrowed types, removed enum values, changed status codes. `--fail-on breaking` makes it a CI gate; `--json` feeds other tooling. Eight tests run against fixture specs, including a fake-service pair.
+
+Limits: OpenAPI 3.x JSON/YAML only — no Swagger 2.0, no GraphQL. It compares declared contracts, not live behaviour; a server can still break clients in ways the spec never promised.
+
+Source: [github.com/frpboy/apidiff](https://github.com/frpboy/apidiff)
+
+## sqllint — dangerous SQL migration scanner
+
+[sqllint](https://sqllint.frpboy.in) scans migration files for the statements that hurt in production: `DROP TABLE`, `DROP COLUMN`, `TRUNCATE`, `DELETE`/`UPDATE` without `WHERE`, `ALTER TABLE` without `IF EXISTS`, and missing transaction guards. Findings carry file, line and severity; `--fail-on` sets the CI threshold. Ten tests cover the rule set.
+
+Limits: it is a scanner, not a SQL parser — it reads statements, it does not execute them or understand your schema, ORM or migration framework. False positives are possible in comments and string literals, and safe-looking SQL can still lock a table.
+
+Source: [github.com/frpboy/sqllint](https://github.com/frpboy/sqllint)
+
+## a11ycheck — accessibility checks in parallel
+
+[a11ycheck](https://a11ycheck.frpboy.in) fetches pages concurrently — Blood's structured concurrency doing the fan-out — and checks the HTML for missing `lang`, images without `alt`, unlabelled form inputs, skipped heading levels, duplicate IDs and vague link text. Results come back per URL with a summary and a CI-friendly exit code. Nine tests use a fake service, so the suite never touches the network.
+
+Limits: static HTML only — no JavaScript rendering, no browser, no contrast measurement, and no substitute for testing with assistive technology. It catches the mechanical failures, not the experiential ones.
+
+Source: [github.com/frpboy/a11ycheck](https://github.com/frpboy/a11ycheck)
+
+## depage — dependency age and staleness
+
+[depage](https://depage.frpboy.in) reads `package.json`, `Cargo.toml` or `requirements.txt`, asks each registry when the pinned version was published, and reports age in days with fresh / aging / stale / ancient buckets. Registry lookups run concurrently and are faked in tests — ten of them. `--max-age` turns staleness into a failing check.
+
+Limits: npm, crates.io and PyPI only. Age is a signal, not a verdict: an old, finished dependency can be fine, and a fresh one can still be abandoned or compromised. depage reports staleness; it does not audit vulnerabilities.
+
+Source: [github.com/frpboy/depage](https://github.com/frpboy/depage)
+
+## Why Blood, again
+
+[Blood](https://blood-lang.org) is pre-alpha (0.0.28 here), and these tools are deliberately small. What keeps me coming back is that effects are declared, concurrency is structured, and faking a service in tests is a language-level move rather than a mocking library. a11ycheck and depage fan out over the network; apidiff and depage test against fake services; exifscrub and sqllint keep their file effects explicit.
+
+All five are v0.1.0 and submitted to BloodBuilds. Expect rough edges — that is the point of building in public on a pre-alpha language.
