@@ -686,7 +686,6 @@ export const projects: Project[] = [
     links: { github: "https://github.com/frpboy/racecheck", live: "https://racecheck.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood" },
   },
 
-];
 {
     id: "certwatch",
     title: "certwatch",
@@ -772,3 +771,4 @@ export const projects: Project[] = [
     highlight: "Useful log counts with no upload, by construction.",
     links: { github: "https://github.com/frpboy/loglens", live: "https://loglens.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/five-more-tools-in-blood" }
   },
+];
