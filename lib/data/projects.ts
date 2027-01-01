@@ -856,4 +856,21 @@ export const projects: Project[] = [
     highlight: "Staleness made visible before it becomes a migration.",
     links: { github: "https://github.com/frpboy/depage", live: "https://depage.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/five-more-blood-tools-exifscrub-apidiff-sqllint-a11ycheck-depage" },
   },
-];
+{
+    id: "bloodpulse",
+    title: "bloodpulse",
+    subtitle: "Self-hosted uptime monitor in one Blood binary",
+    role: "Creator",
+    category: "tool",
+    status: "Live deployment",
+    tech: ["Blood", "CLI", "HTTP", "Structured concurrency"],
+    description: "A self-hosted, Kuma-style uptime monitor in one Blood binary: HTTP, TCP, DNS, ping, keyword, JSON, push, Docker and Steam monitors with a dashboard, status page, badges, metrics and webhook alerts.",
+    problem: "Uptime monitoring usually means a hosted service or a heavy self-hosted stack with a database to maintain.",
+    solution: "Run one Blood binary: independent monitor loops, JSONL history, a public status page, SVG badges, Prometheus metrics and webhook-only notifications.",
+    contribution: "Designed and built the clean-room Blood service, dashboard, status page, release and live deployment, with 11 tests passing.",
+    impact: "Pre-alpha v0.1.0 with no authentication yet, so it belongs on a trusted network or behind a reverse proxy.",
+    architecture: "Blood 0.0.28 native binary, structured concurrency per monitor, JSONL persistence, webhook notifications, no database.",
+    highlight: "A Kuma-style monitor, clean-room, in a single Blood binary.",
+    links: { github: "https://github.com/frpboy/bloodpulse", live: "https://bloodpulse.frpboy.in", liveLabel: "Live demo", documentation: "https://frpboy.in/blog/bloodpulse-uptime-monitor-in-blood" }
+  },
+  ];
