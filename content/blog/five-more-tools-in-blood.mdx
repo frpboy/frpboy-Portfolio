@@ -1,0 +1,39 @@
+export const meta = {
+  title: "Five more tools in Blood: certwatch, linkrot, envdoctor, dupcheck and loglens",
+  excerpt: "After racecheck, five more developer tools in Blood, each built only because it needs declared effects, structured concurrency or fake-service tests. TLS expiry, broken links, .env audits that cannot print secrets, duplicate files and local log analysis.",
+  publishedAt: "2027-01-01",
+  updatedAt: "2027-01-01",
+  dateLabel: "1 January 2027",
+  readingMinutes: 5,
+  tags: ["Blood", "CLI", "Open Source", "Developer Tools"],
+};
+
+After [racecheck](https://frpboy.in/blog/racecheck-building-endpoint-racer-in-blood), I kept going. Five more small developer tools are now live, each built in [Blood](https://blood-lang.org), the agent-first language from the OpenCode team. If Blood is new to you, start with [What is Blood?](https://frpboy.in/blog/what-is-blood-agent-first-language-opencode-team). This post is the tools.
+
+The filter was strict: a tool only got built if it needed something Blood is actually for — declared effects, structured concurrency, or tests that swap real services for fakes. Ordinary utilities that would look the same in any language did not make the cut. That filter is also why portcheck was skipped: it did not need Blood enough to justify building it.
+
+## certwatch: TLS expiry, checked in parallel
+
+[certwatch](https://certwatch.frpboy.in) checks TLS certificates for up to 50 hosts in parallel and reports expiry, chain and protocol details. The network access is a declared effect, so tests run against fake services and touch no network. On live checks it reported real numbers — certificates with 52, 67 and 85 days remaining, with issuer, cipher suite and ALPN details alongside. Source: [github.com/frpboy/certwatch](https://github.com/frpboy/certwatch).
+
+The limit is stated plainly: Blood is early pre-alpha and its TLS is unaudited, so certwatch is for public expiry checks, not a production dependency.
+
+## linkrot: broken links in Markdown
+
+[linkrot](https://linkrot.frpboy.in) extracts links from Markdown, checks them in parallel with HEAD requests and a GET fallback, and reports every broken link with its source file. The HTTP client is an explicit effect, so the test suite uses a stub client and never touches the network. Source: [github.com/frpboy/linkrot](https://github.com/frpboy/linkrot).
+
+## envdoctor: .env audits that cannot print secrets
+
+[envdoctor](https://envdoctor.frpboy.in) audits .env files for missing, duplicate and malformed keys. The interesting part is what it cannot do: its findings have no value field, so printing a secret is impossible by construction, not just avoided by care. Tests run against an in-memory filesystem, and a property test checks that secret values never appear in the output. Source: [github.com/frpboy/envdoctor](https://github.com/frpboy/envdoctor).
+
+## dupcheck: duplicate files, never deleted
+
+[dupcheck](https://dupcheck.frpboy.in) finds duplicate files by grouping on size first, then confirming candidates with BLAKE3 hashes. It reports duplicate groups and never deletes anything — the destructive step stays with a human. The honest limit: it hashes whole files, so very large files take as long as they take. Source: [github.com/frpboy/dupcheck](https://github.com/frpboy/dupcheck).
+
+## loglens: log analysis that stays local
+
+[loglens](https://loglens.frpboy.in) analyses log files locally: level and message counts, top messages and the busiest hour. The analysis core is pure, with filesystem effects only at the edge, so the core is tested deterministically and logs are never uploaded anywhere. Source: [github.com/frpboy/loglens](https://github.com/frpboy/loglens).
+
+## Honest limits
+
+Blood is early pre-alpha. It will change, there is no backward compatibility promise before 1.0, and BloodBuilds is still pending. These are developer utilities built in public, not production dependencies, and each README says so. The tools are real, the tests are real, the releases are real — and so are the limits.
