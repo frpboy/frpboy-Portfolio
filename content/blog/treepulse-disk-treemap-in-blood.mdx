@@ -1,0 +1,29 @@
+export const meta = { title: "treepulse: a disk treemap in Blood that never deletes", excerpt: "treepulse is a clean-room WinDirStat-style disk treemap built in Blood 0.0.28: parallel scan, squarified treemap, terminal report and a local serve UI. Report only, never deletes.", publishedAt: "2027-01-01", updatedAt: "2027-01-01", dateLabel: "1 Jan 2027", readingMinutes: 2, tags: ["Blood", "CLI", "Open Source", "treepulse"] };
+
+# treepulse: a disk treemap in Blood that never deletes
+
+[treepulse](https://treepulse.frpboy.in) is a disk usage treemap written in [Blood](https://blood-lang.org), the agent-first systems language from the OpenCode team. Version 0.1.0 is out today, with a live site at [treepulse.frpboy.in](https://treepulse.frpboy.in) and a Linux x86_64 release on GitHub.
+
+It is WinDirStat-style, not a fork: a clean-room implementation inspired by the shape of WinDirStat, with no WinDirStat code. The question was how far one Blood binary, built with Blood 0.0.28, could go as a small disk tool.
+
+## Parallel scan, treemap out
+
+treepulse walks a directory tree with a bounded worker pool, aggregates sizes per directory and extension, and lays the result out as a squarified treemap. The terminal report shows totals, the largest entries and an extension summary, so the answer to "what filled this disk" is visible at a glance.
+
+## Serve mode
+
+Run `treepulse serve <path>` and it starts a local treemap UI with click-to-drill-down, backed by a JSON API at `/api/report`. The same scan that prints in the terminal becomes something you can click through in a browser, without uploading your filesystem anywhere.
+
+## Report only, on purpose
+
+treepulse never deletes, moves or modifies files. There is no cleanup button and no deletion path in the code. Disk tools that clean up can delete the wrong thing; this one only shows you the picture and leaves the decision, and the deletion, to you.
+
+## Evidence, and the limits
+
+The release ships with 7 tests passing and a SHA-256 checksum next to the tarball. The honest limits: there is no MFT or raw filesystem parsing, so it walks directories portably and will be slower than MFT-based tools on huge volumes. Counts are bounded with caps, so very large trees are summarized rather than exhaustively listed. Blood itself is pre-alpha at 0.0.28, so treat treepulse as a developer utility, not a production dependency.
+
+## Try it
+
+Download `treepulse-v0.1.0-linux-x86_64.tar.gz` from the [v0.1.0 release](https://github.com/frpboy/treepulse/releases/tag/v0.1.0), verify the checksum, extract, and run `./treepulse <path>`. Source is at [github.com/frpboy/treepulse](https://github.com/frpboy/treepulse).
+
+Blood made the concurrency shape pleasant: a bounded pool of scanners, declared effects, and one native binary at the end.
