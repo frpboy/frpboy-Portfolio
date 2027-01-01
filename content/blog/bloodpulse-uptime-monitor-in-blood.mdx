@@ -1,0 +1,35 @@
+export const meta = {
+  title: "bloodpulse: a self-hosted uptime monitor in one Blood binary",
+  description: "bloodpulse is a clean-room, Kuma-style uptime monitor built in Blood 0.0.28: HTTP, TCP, DNS, ping, keyword, JSON, push, Docker and Steam monitors, a dashboard, status page, badges, metrics and webhook alerts in a single binary.",
+  date: "2027-01-01",
+  readingTime: "5 min read",
+  tags: ["Blood", "CLI", "Open Source", "bloodpulse"],
+};
+
+# bloodpulse: a self-hosted uptime monitor in one Blood binary
+
+[bloodpulse](https://github.com/frpboy/bloodpulse) is a self-hosted uptime monitor written in [Blood](https://blood-lang.org), the agent-first systems language from the OpenCode team. Version 0.1.0 is out today, with a live demo at [bloodpulse.frpboy.in](https://bloodpulse.frpboy.in) and a Linux x86_64 release binary on GitHub.
+
+It is Kuma-style, not a fork: a clean-room implementation inspired by the shape of Uptime Kuma, with no Uptime Kuma code. The goal was to see how far one Blood binary — built with Blood 0.0.28 — could go as a small, always-on service rather than a one-shot CLI.
+
+## What it monitors
+
+bloodpulse runs nine kinds of monitors on independent intervals: HTTP(S), TCP ports, DNS records, ping, keyword checks in a response body, JSON-query assertions, push/heartbeat endpoints for cron jobs, Docker containers, and Steam game servers. Each check records status and latency, and history persists as JSONL — no database to install, back up, or migrate. The file is the state.
+
+## Dashboard, status page, badges, metrics
+
+The built-in dashboard shows every monitor with uptime and latency charts. A public status page can be shared as-is, and each monitor gets an SVG status badge you can drop into a README. A Prometheus `/metrics` endpoint exposes the same numbers for people who already graph everything. The live demo runs the real binary, so what you see there is what the release does.
+
+## Alerts are webhook-only, on purpose
+
+Notifications go out as webhooks — which covers Slack, Discord and Telegram through their webhook endpoints — and that is the only channel in v0.1.0. No email or SMTP yet. That keeps the binary small and the failure modes obvious: if the webhook endpoint accepts the POST, the alert left the building.
+
+## Evidence, and the limits
+
+The release ships with 11 tests passing, a SHA-256 checksum next to the tarball, and honest labels: this is pre-alpha. There is no authentication, so run it on a trusted network or behind a reverse proxy. Storage is JSONL, which is simple and inspectable but not a query engine. The binary is Linux x86_64 only for now.
+
+## Try it
+
+Download `bloodpulse-v0.1.0-linux-x86_64.tar.gz` from the [v0.1.0 release](https://github.com/frpboy/bloodpulse/releases/tag/v0.1.0), verify the checksum, extract, and run `./bloodpulse`. Or just open the [live demo](https://bloodpulse.frpboy.in) and watch it monitor things.
+
+Blood made the concurrency shape pleasant: independent monitor loops, declared effects, and a single static-feeling binary at the end. bloodpulse is the largest thing I have built in it so far, and it held up.
