@@ -77,6 +77,11 @@ const approvedPublicSources = new Set([
   "https://github.com/frpboy/commonslens.github.io",
   "https://github.com/frpboy/fly-log",
   "https://github.com/frpboy/racecheck",
+  "https://github.com/frpboy/certwatch",
+  "https://github.com/frpboy/linkrot",
+  "https://github.com/frpboy/envdoctor",
+  "https://github.com/frpboy/dupcheck",
+  "https://github.com/frpboy/loglens",
 ]);
 // Support both TypeScript property forms: github: "..." and "github": "...".
 const linkObjects = [...source.matchAll(/\blinks\s*:\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -140,6 +145,11 @@ const approvedLiveDestinations = new Map([
   ["specly", "https://specly-app.frpboy.in/"],
   ["truebite", "https://trubite.tech/home"],
   ["racecheck", "https://racecheck.frpboy.in"],
+  ["certwatch", "https://certwatch.frpboy.in"],
+  ["linkrot", "https://linkrot.frpboy.in"],
+  ["envdoctor", "https://envdoctor.frpboy.in"],
+  ["dupcheck", "https://dupcheck.frpboy.in"],
+  ["loglens", "https://loglens.frpboy.in"],
 ]);
 const projectLiveDestinations = source.split(/\n  \{\n    id: /).slice(1).map((entry) => {
   const id = entry.match(/^"([^"]+)"/)?.[1];
