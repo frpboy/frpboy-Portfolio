@@ -1,0 +1,41 @@
+export const meta = {
+  title: "Truebite: a food review app that shows its visit status",
+  excerpt: "Truebite is my pre-release food review app. The design decision at its centre is simple: a rating is only part of the story, so reviews carry visit status in view, and an unverified review is never presented as proof of a visit.",
+  publishedAt: "2027-01-02",
+  updatedAt: "2027-01-02",
+  dateLabel: "2 January 2027",
+  readingMinutes: 4,
+  tags: ["Flutter", "Android", "Open Source", "Truebite"],
+};
+
+Most food apps ask you to trust a number. A place has 4.3 stars, so it must be good. But that number hides the questions that actually matter. Did the reviewer eat there? What dish did they order? Was the photo theirs? Truebite is my attempt to build the review around those questions instead of around the average.
+
+Truebite is pre-release. The public site says so in plain words, Android is in closed testing, and there is a public web preview you can browse as a guest. I am writing this case study now, while it is still small, because the interesting part is a design rule that has to be set before there are many reviews, not after.
+
+## Start with the dish, not the restaurant
+
+The feed leads with food. You browse photos and search public reviews for the dishes you are craving, then open the place behind it. Restaurants also appear on a map, so you can explore by area and open a place for more details. Saved Collections let you bookmark a review for later, which is the digital version of sending a screenshot to yourself and forgetting it.
+
+Posting requires signing in. A review carries your photos, a rating, tags, and a first-hand take on the visit. Browsing stays open to guests, because a discovery app that hides its feed behind a login wall has nothing to discover.
+
+## A rating is only part of the story
+
+The rule I keep coming back to is this: visit verification should use evidence-specific labels, not a generic Verified badge. A badge collapses very different kinds of evidence into one reassuring tick. A label can say what was actually checked, and just as importantly, what was not.
+
+That is why Truebite puts food reviews and visit status in view together. Reviews can carry verification information, and the site states the other half plainly too: an unverified review is not proof of a visit. That sentence is doing real work. It stops the interface from implying more trust than the evidence supports, and it tells honest reviewers exactly where they stand.
+
+This is the same honesty rule I use in my other projects. A mocked price should say it is mocked. A demo mode should say it is a demo. A review without visit evidence should not borrow the credibility of one that has it.
+
+## Honest screenshots, honest status
+
+Even the marketing page follows the rule. The app gallery on the public site is labelled as screenshots supplied by me, map captures are marked as example places rather than your live location, and settings and profile values are called out as examples, not defaults. That might look like over-explaining. I think it is the minimum for an app whose whole pitch is real experiences.
+
+The status is equally plain. Truebite is pre-release, features and verification tools are still being developed and tested, and Android is in closed testing rather than on the Play Store for everyone. There are no user numbers in this post because inventing traction would break the exact principle the app is built on.
+
+## What has to be proven next
+
+Two things decide whether Truebite works. First, the verification labels have to stay specific as more evidence types are added, instead of slowly merging into the generic badge I wanted to avoid. Second, the feed needs enough real reviews, from real visits, for dish-first discovery to beat a star average. Neither is proven yet.
+
+If you build anything that asks strangers to trust each other, the useful question is not how to make your content look verified. It is what evidence you actually have, and whether your interface says exactly that and nothing more. Truebite is my attempt to answer it for food.
+
+Live site: [trubite.tech](https://trubite.tech)
